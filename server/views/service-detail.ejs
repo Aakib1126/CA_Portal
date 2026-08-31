@@ -1,0 +1,731 @@
+<%- include('partials/header', { title }) %>
+<%- include('partials/navbar') %>
+<% var _fs = locals.siteSettings || {}; %>
+
+<!-- Page Hero -->
+<div class="page-hero">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="/">Home</a><i class="fas fa-chevron-right"></i>
+      <a href="/services">Services</a><i class="fas fa-chevron-right"></i>
+      <a href="/services#<%= svc.cat_slug %>"><%= svc.cat_name %></a><i class="fas fa-chevron-right"></i>
+      <%= svc.name %>
+    </div>
+    <div class="svc-hero-flex" style="display:flex;align-items:center;gap:16px;margin-top:8px">
+      <div class="svc-hero-icon" style="width:60px;height:60px;background:rgba(255,255,255,.15);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden">
+        <% if(svc.image){ %>
+        <img src="<%= svc.image %>" alt="<%= svc.name %>" style="width:100%;height:100%;object-fit:cover"/>
+        <% } else { %>
+        <i class="<%= svc.icon %>" style="color:#fff;font-size:24px"></i>
+        <% } %>
+      </div>
+      <div>
+        <% if(svc.is_featured){ %><span style="display:inline-block;background:#f97316;color:#fff;font-size:10px;font-weight:700;padding:2px 10px;border-radius:99px;letter-spacing:.5px;margin-bottom:6px;text-transform:uppercase">Most Popular</span><% } %>
+        <h1 class="svc-hero-title" style="font-size:1.9rem"><%= svc.page_title || svc.name %></h1>
+        <% if(svc.subtitle){ %><p style="margin:2px 0 0;opacity:.85;font-style:italic"><%= svc.subtitle %></p><% } %>
+        <p style="margin:4px 0 0"><%= svc.short_desc %></p>
+        <% if(svc.rating){ %>
+        <div style="display:flex;align-items:center;gap:4px;margin-top:6px">
+          <% var stars = Math.round(parseFloat(svc.rating)); %>
+          <% for(var s=1;s<=5;s++){ %><i class="fas fa-star" style="color:<%= s<=stars ? '#fbbf24' : 'rgba(255,255,255,.3)' %>;font-size:12px"></i><% } %>
+          <span style="font-size:12px;opacity:.8;margin-left:4px"><%= parseFloat(svc.rating).toFixed(1) %></span>
+        </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<style>
+  /* ── Two-column layout ─────────────────────────── */
+  .svc-layout { display:grid; grid-template-columns:1fr 340px; gap:36px; align-items:start; }
+  .svc-layout > *:first-child { min-width:0; }
+  .svc-sticky { position:sticky; top:84px; }
+
+  /* ── Testimonials swiper ───────────────────────── */
+  .svc-testi-swiper { padding-bottom:44px !important; }
+  .svc-testi-swiper .swiper-pagination-bullet { background:var(--blue); opacity:.35; }
+  .svc-testi-swiper .swiper-pagination-bullet-active { opacity:1; }
+
+  /* ── Mobile bottom CTA bar ─────────────────────── */
+  .svc-mob-bar {
+    display: none;
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: #fff;
+    border-top: 1px solid var(--border);
+    padding: 10px 16px;
+    z-index: 900;
+    box-shadow: 0 -4px 20px rgba(0,0,0,.10);
+    align-items: center;
+    gap: 12px;
+  }
+  .svc-mob-bar-price { flex:1; min-width:0; }
+  .svc-mob-bar-price .label { font-size:11px; color:var(--text-muted); }
+  .svc-mob-bar-price .amount { font-size:1.4rem; font-weight:800; color:var(--blue); line-height:1.1; }
+  .svc-mob-bar-price .note { font-size:10px; color:var(--text-muted); }
+
+  /* ── Tablet (≤ 900px): stack columns, CTA naturally between content and related ── */
+  @media(max-width:900px){
+    .svc-layout    { grid-template-columns:1fr; gap:24px; }
+    .svc-sticky    { position:static; }
+    .svc-col-left  { order:1; }
+    .svc-col-right { order:2; }
+  }
+
+  /* ── Mobile (≤ 768px) ──────────────────────────── */
+  @media(max-width:768px){
+    /* Show CTA card above related sections; also show bottom bar for quick access */
+    .svc-col-right { display:block; }
+    .svc-mob-bar   { display:flex; }
+
+    /* Bottom bar padding so nothing hides behind it */
+    .svc-col-left  { padding-bottom:0; order:1; }
+
+    /* Add bottom padding only for the bottom bar */
+    body { padding-bottom:68px; }
+
+    /* Hero adjustments */
+    .page-hero { padding:32px 0 28px; }
+    .svc-hero-flex { flex-direction:column; gap:10px; }
+    .svc-hero-icon { width:44px !important; height:44px !important; }
+    .svc-hero-title { font-size:1.4rem !important; }
+
+    /* iframe height on mobile */
+    .svc-yt-frame { height:210px !important; }
+
+    /* Benefits: 1 column on mobile */
+    .svc-benefits-grid { grid-template-columns:1fr !important; }
+
+    /* Variants: 1 column */
+    .svc-variants-grid { grid-template-columns:1fr !important; }
+
+    /* Related grids: 1 column */
+    .svc-related-grid { grid-template-columns:1fr !important; }
+
+    /* Step items */
+    .svc-step { gap:10px !important; }
+    .svc-step-icon { width:28px !important; height:28px !important; font-size:12px !important; }
+
+    /* Info card padding */
+    .info-card { padding:16px !important; }
+
+    /* Section spacing */
+    .section { padding:24px 0; }
+  }
+
+  @media(max-width:480px){
+    .svc-hero-title { font-size:1.2rem !important; }
+    .container { padding:0 14px; }
+  }
+
+  /* ── Related Videos grid ──────────────────────────── */
+  .vid-grid      { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .vid-grid-1    { grid-template-columns:1fr; }
+  .vid-extra     { display:none; }
+  .vid-card:hover{ border-color:#ff0000 !important; transform:translateY(-2px); box-shadow:0 6px 18px rgba(255,0,0,.12); }
+  @media(max-width:600px){ .vid-grid { grid-template-columns:1fr !important; } }
+</style>
+
+<section class="section">
+  <div class="container">
+    <div class="svc-layout">
+
+      <!-- ── Left column ── -->
+      <div class="svc-col-left">
+
+        <!-- Overview -->
+        <div class="info-card mb-24" data-aos="fade-up">
+          <h3><i class="fas fa-info-circle" style="color:var(--blue);margin-right:8px"></i>Overview</h3>
+          <p style="font-size:15px;line-height:1.8;color:var(--text-med)">
+            <% if(svc.full_desc){ %>
+              <%- svc.full_desc %>
+            <% } else { %>
+              <%= svc.short_desc %> Our expert team of Chartered Accountants and Company Secretaries will handle the complete process end-to-end, ensuring 100% compliance with all regulatory requirements. We provide real-time status updates at every stage.
+            <% } %>
+          </p>
+        </div>
+
+        <!-- YouTube embed -->
+        <% if(svc.youtube_url){
+          var _yt = svc.youtube_url.trim();
+          var _ytId = null; var _m;
+          if((_m = _yt.match(/[?&]v=([^&#]+)/)))          _ytId = _m[1];
+          else if((_m = _yt.match(/youtu\.be\/([^?#]+)/))) _ytId = _m[1];
+          else if((_m = _yt.match(/\/embed\/([^?#]+)/)))   _ytId = _m[1];
+          var _embedUrl = _ytId ? 'https://www.youtube.com/embed/' + _ytId : _yt;
+        %>
+        <div class="info-card mb-24" data-aos="fade-up">
+          <h3><i class="fab fa-youtube" style="color:#ff0000;margin-right:8px"></i>Watch How It Works</h3>
+          <div style="width:100%;max-width:100%;border-radius:8px;overflow:hidden;margin-top:12px">
+            <iframe src="<%= _embedUrl %>" class="svc-yt-frame" style="display:block;width:100%;height:360px;border:none;border-radius:8px;max-width:100%" allowfullscreen loading="lazy"></iframe>
+          </div>
+        </div>
+        <% } %>
+
+        <!-- Key Benefits -->
+        <div class="info-card mb-24" data-aos="fade-up">
+          <h3><i class="fas fa-star" style="color:var(--orange);margin-right:8px"></i>Key Benefits</h3>
+          <div class="grid-2 svc-benefits-grid" style="gap:14px">
+            <% var benefitList = (locals.benefits && benefits.length) ? benefits : [
+              {icon:'fas fa-file-contract',       title:'Complete end-to-end filing',   description:'Handled by expert CAs and CSs'},
+              {icon:'fas fa-bell',                title:'Real-time status updates',     description:'Via email and SMS at every step'},
+              {icon:'fas fa-indian-rupee-sign',   title:'Government fee included',      description:'No hidden charges'},
+              {icon:'fas fa-user-tie',            title:'Dedicated CA/CS manager',      description:'Your relationship manager'},
+              {icon:'fas fa-envelope-open-text',  title:'Digital document delivery',    description:'All certificates via email'},
+              {icon:'fas fa-rotate-left',         title:'Money-back guarantee',         description:'Full refund if undeliverable'},
+            ]; %>
+            <% benefitList.forEach(function(b){ %>
+            <div style="display:flex;align-items:flex-start;gap:10px">
+              <i class="<%= b.icon||'fas fa-check-circle' %>" style="color:var(--green);margin-top:2px;flex-shrink:0;font-size:15px"></i>
+              <div>
+                <div style="font-size:13px;font-weight:600;color:var(--text-dark)"><%= b.title %></div>
+                <% if(b.description){ %><div style="font-size:12px;color:var(--text-med)"><%= b.description %></div><% } %>
+              </div>
+            </div>
+            <% }); %>
+          </div>
+        </div>
+
+        <!-- Documents Required -->
+        <%
+          var reqDocs = (locals.docsRequired && docsRequired.length) ? docsRequired
+                      : (locals.documents && documents.length) ? documents
+                      : [{name:'PAN Card of all directors/partners'},{name:'Aadhaar Card / Passport / Voter ID'},{name:'Passport-size photograph'},{name:'Bank statement or utility bill (address proof)'},{name:'Registered office address proof'},{name:'Digital Signature Certificate (if applicable)'}];
+          var delDocs = (locals.docsDeliverable && docsDeliverable.length) ? docsDeliverable : [];
+        %>
+        <div class="info-card mb-24" data-aos="fade-up">
+          <h3><i class="fas fa-folder-open" style="color:var(--blue);margin-right:8px"></i>Documents Required</h3>
+          <div class="doc-list">
+            <% reqDocs.forEach(function(doc){ %>
+            <div class="doc-item">
+              <i class="<%= doc.icon || 'fas fa-file-alt' %>"></i>
+              <%= doc.name %>
+            </div>
+            <% }); %>
+          </div>
+        </div>
+
+        <% if(delDocs.length){ %>
+        <div class="info-card mb-24" data-aos="fade-up">
+          <h3><i class="fas fa-gift" style="color:#f97316;margin-right:8px"></i>What Will You Get</h3>
+          <div class="doc-list">
+            <% delDocs.forEach(function(doc){ %>
+            <div class="doc-item" style="color:#0e7490">
+              <i class="<%= doc.icon || 'fas fa-check-circle' %>" style="color:#0ea5e9"></i>
+              <%= doc.name %>
+            </div>
+            <% }); %>
+          </div>
+        </div>
+        <% } %>
+
+        <!-- Process / Timeline -->
+        <div class="info-card mb-24" data-aos="fade-up">
+          <h3><i class="fas fas fa-hourglass" style="color:var(--blue);margin-right:8px"></i>Time Line</h3>
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <% var steps = (locals.timelineMaster && timelineMaster.length) ? timelineMaster
+                         : [{step_number:1,title:'Submit Your Request',description:'Fill our simple online form and upload scanned documents.',duration:''},{step_number:2,title:'Expert Review',description:'Our CA/CS verifies documents and prepares the application.',duration:''},{step_number:3,title:'Government Filing',description:'We submit the application to the relevant authority online.',duration:''},{step_number:4,title:'Approval & Delivery',description:'Receive the certificate/acknowledgment in your email inbox.',duration:''}]; %>
+            <% steps.forEach(function(step, idx){ %>
+            <div class="svc-step" style="display:flex;gap:16px;align-items:flex-start">
+              <% if(step.icon){ %>
+              <div class="svc-step-icon" style="width:34px;height:34px;background:var(--blue-bg);border:2px solid var(--blue);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                <i class="<%= step.icon %>" style="color:var(--blue);font-size:14px"></i>
+              </div>
+              <% } else { %>
+              <div class="svc-step-icon" style="width:34px;height:34px;background:var(--blue);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0"><%= step.step_number || (idx+1) %></div>
+              <% } %>
+              <div>
+                <strong style="font-size:14px;color:var(--text-dark)"><%= step.title %><% if(step.duration){ %> <span style="font-size:12px;color:var(--text-light);font-weight:400">(<%= step.duration %>)</span><% } %></strong>
+                <% if(step.description){ %><p style="font-size:13px;margin-top:3px"><%= step.description %></p><% } %>
+              </div>
+            </div>
+            <% }); %>
+          </div>
+        </div>
+        <div class="info-card mb-24" data-aos="fade-up">
+          <h3><i class="fas fa-list-ol" style="color:var(--blue);margin-right:8px"></i>How it's Works</h3>
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <% var steps = (locals.timelineMaster && timelineMaster.length) ? processMaster
+                        
+                         : [{step_number:1,title:'Submit Your Request',description:'Fill our simple online form and upload scanned documents.',duration:''},{step_number:2,title:'Expert Review',description:'Our CA/CS verifies documents and prepares the application.',duration:''},{step_number:3,title:'Government Filing',description:'We submit the application to the relevant authority online.',duration:''},{step_number:4,title:'Approval & Delivery',description:'Receive the certificate/acknowledgment in your email inbox.',duration:''}]; %>
+            <% steps.forEach(function(step, idx){ %>
+            <div class="svc-step" style="display:flex;gap:16px;align-items:flex-start">
+              <% if(step.icon){ %>
+              <div class="svc-step-icon" style="width:34px;height:34px;background:var(--blue-bg);border:2px solid var(--blue);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                <i class="<%= step.icon %>" style="color:var(--blue);font-size:14px"></i>
+              </div>
+              <% } else { %>
+              <div class="svc-step-icon" style="width:34px;height:34px;background:var(--blue);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0"><%= step.step_number || (idx+1) %></div>
+              <% } %>
+              <div>
+                <strong style="font-size:14px;color:var(--text-dark)"><%= step.title %><% if(step.duration){ %> <span style="font-size:12px;color:var(--text-light);font-weight:400">(<%= step.duration %>)</span><% } %></strong>
+                <% if(step.description){ %><p style="font-size:13px;margin-top:3px"><%= step.description %></p><% } %>
+              </div>
+            </div>
+            <% }); %>
+          </div>
+        </div>
+
+        <!-- FAQ -->
+        <div class="info-card mb-24" data-aos="fade-up">
+          <h3><i class="fas fa-question-circle" style="color:var(--blue);margin-right:8px"></i>Frequently Asked Questions</h3>
+          <% var faqList = (locals.faqsMaster && faqsMaster.length) ? faqsMaster
+                         : (locals.faqs && faqs.length) ? faqs
+                         : [{question:'How long does this process take?',answer:'Most services are completed within 7–15 working days, depending on government processing time.'},{question:'Are government fees included?',answer:'Yes, the price shown is all-inclusive — government fees, professional fees, and GST included. No hidden charges.'},{question:'Do I need to visit your office?',answer:'No. The entire process is 100% online. You submit documents digitally and we deliver via email.'},{question:'What if my application gets rejected?',answer:'We re-file at no additional cost. Our experts review everything carefully to minimise rejection chances.'}]; %>
+          <% faqList.forEach(function(faq){ %>
+          <div class="faq-item">
+            <div class="faq-q"><%= faq.question %> <i class="fas fa-chevron-down faq-icon" style="color:var(--blue);font-size:12px;transition:transform .3s"></i></div>
+            <div class="faq-a"><%= faq.answer %></div>
+          </div>
+          <% }); %>
+        </div>
+
+        <!-- Linked Testimonials Slider -->
+        <% if(locals.testimonialsLinked && testimonialsLinked.length){ %>
+        <div class="info-card mb-24" data-aos="fade-up">
+          <h3><i class="fas fa-quote-right" style="color:var(--orange);margin-right:8px"></i>What Our Clients Say</h3>
+          <!-- overflow visible so pagination dots aren't clipped -->
+          <div style="margin-top:14px;overflow:visible">
+            <div class="swiper svc-testi-swiper">
+              <div class="swiper-wrapper">
+                <% testimonialsLinked.forEach(function(t){ %>
+                <div class="swiper-slide" style="height:auto">
+                  <div style="background:var(--blue-bg);border-radius:10px;padding:20px 18px 16px;position:relative;height:100%;box-sizing:border-box">
+                    <i class="fas fa-quote-left" style="position:absolute;top:12px;left:14px;color:var(--blue);opacity:.12;font-size:22px"></i>
+                    <% if(t.rating){ %>
+                    <div style="color:#f97316;font-size:12px;margin-bottom:8px">
+                      <% for(var s=0;s<Math.round(t.rating);s++){ %><i class="fas fa-star"></i><% } %>
+                    </div>
+                    <% } %>
+                    <p style="font-size:13px;line-height:1.75;color:var(--text-dark);margin:0 0 16px;padding-left:4px;font-style:italic">"<%= t.review || '' %>"</p>
+                    <div style="display:flex;align-items:center;gap:10px">
+                      <% if(t.image){ %>
+                      <img src="<%= t.image %>" alt="<%= t.name %>" style="width:38px;height:38px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid #fff"/>
+                      <% } else { %>
+                      <div style="width:38px;height:38px;border-radius:50%;background:<%= t.color||'var(--blue)' %>;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex-shrink:0;border:2px solid #fff"><%= t.initials||(t.name?t.name[0].toUpperCase():'?') %></div>
+                      <% } %>
+                      <div>
+                        <div style="font-size:13px;font-weight:600;color:var(--text-dark)"><%= t.name %></div>
+                        <% if(t.role||t.company){ %>
+                        <div style="font-size:11px;color:var(--text-muted)"><%= [t.role,t.company].filter(Boolean).join(' · ') %></div>
+                        <% } %>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <% }); %>
+              </div>
+              <div class="swiper-pagination svc-testi-pagination" style="bottom:-6px"></div>
+            </div>
+          </div>
+        </div>
+        <% } %>
+
+        <% if(locals.videos && videos.length){ %>
+        <div class="info-card mb-24" data-aos="fade-up">
+          <h3><i class="fab fa-youtube" style="color:#ff0000;margin-right:8px"></i>Related Videos</h3>
+
+          <%
+            /* parse each video's YouTube ID and thumbnail */
+            var _vids = videos.map(function(v){
+              var url = (v.url||'').trim(), id = null, m;
+              if((m = url.match(/[?&]v=([^&#]+)/)))          id = m[1];
+              else if((m = url.match(/youtu\.be\/([^?#]+)/))) id = m[1];
+              else if((m = url.match(/\/embed\/([^?#]+)/)))   id = m[1];
+              return { url: url, title: v.title||'Watch Video', id: id,
+                       thumb: id ? 'https://img.youtube.com/vi/'+id+'/hqdefault.jpg' : null };
+            });
+            var _showBtn = _vids.length > 2;
+          %>
+
+          <!-- grid: 1 col if single video, 2 cols otherwise -->
+          <div id="vid-grid" class="vid-grid<%= _vids.length === 1 ? ' vid-grid-1' : '' %>" style="margin-top:14px">
+            <% _vids.forEach(function(v, i){ %>
+            <a href="<%= v.url %>" target="_blank" rel="noopener"
+               class="vid-card<%= i >= 2 ? ' vid-extra' : '' %>"
+               style="display:block;border-radius:10px;overflow:hidden;border:1.5px solid var(--border);text-decoration:none;color:inherit;transition:border-color .2s,transform .2s,box-shadow .2s">
+
+              <!-- Thumbnail -->
+              <div style="position:relative;width:100%;padding-top:56.25%;background:#0f0f0f;overflow:hidden">
+                <% if(v.thumb){ %>
+                <img src="<%= v.thumb %>" alt="<%= v.title %>"
+                     style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover"
+                     onerror="this.style.display='none'"/>
+                <% } %>
+                <!-- play button -->
+                <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none">
+                  <div style="width:48px;height:48px;background:rgba(255,0,0,.88);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 12px rgba(0,0,0,.35)">
+                    <i class="fas fa-play" style="color:#fff;font-size:16px;margin-left:3px"></i>
+                  </div>
+                </div>
+                <!-- duration-style overlay bar -->
+                <div style="position:absolute;bottom:0;left:0;right:0;padding:28px 10px 8px;background:linear-gradient(transparent,rgba(0,0,0,.6));pointer-events:none">
+                  <div style="font-size:12px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><%= v.title %></div>
+                </div>
+              </div>
+
+              <!-- Footer bar -->
+              <div style="display:flex;align-items:center;gap:8px;padding:9px 12px;background:#fff">
+                <div style="width:22px;height:22px;background:#ff0000;border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                  <i class="fab fa-youtube" style="color:#fff;font-size:12px"></i>
+                </div>
+                <span style="font-size:12px;font-weight:500;color:var(--text-dark);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1"><%= v.title %></span>
+                <i class="fas fa-external-link-alt" style="color:var(--text-muted);font-size:10px;flex-shrink:0"></i>
+              </div>
+            </a>
+            <% }); %>
+          </div>
+
+          <!-- Show more / less -->
+          <% if(_showBtn){ %>
+          <button id="vid-more-btn" onclick="toggleVidMore()"
+            style="margin-top:14px;width:100%;padding:9px;border:1.5px dashed var(--border);border-radius:8px;background:#fff;font-size:13px;font-weight:600;color:var(--blue);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:.2s"
+            onmouseover="this.style.borderColor='var(--blue)';this.style.background='var(--blue-bg)'"
+            onmouseout="this.style.borderColor='var(--border)';this.style.background='#fff'">
+            <i class="fas fa-chevron-down" id="vid-more-icon"></i>
+            <span id="vid-more-label">Show <%= _vids.length - 2 %> more video<%= _vids.length - 2 > 1 ? 's' : '' %></span>
+          </button>
+          <script>
+          var _vidOpen = false;
+          function toggleVidMore(){
+            _vidOpen = !_vidOpen;
+            document.querySelectorAll('.vid-extra').forEach(function(el){
+              el.style.display = _vidOpen ? 'block' : 'none';
+            });
+            document.getElementById('vid-more-icon').className  = _vidOpen ? 'fas fa-chevron-up' : 'fas fa-chevron-down';
+            document.getElementById('vid-more-label').textContent = _vidOpen
+              ? 'Show less'
+              : 'Show <%= _vids.length - 2 %> more video<%= _vids.length - 2 > 1 ? "s" : "" %>';
+          }
+          </script>
+          <% } %>
+
+        </div>
+        <% } %>
+      </div>
+
+      <!-- ── Right column: Price / CTA ── -->
+      <div class="svc-sticky svc-col-right">
+        <div class="info-card" style="border-top:4px solid var(--blue)">
+
+          <!-- Price display (always visible) -->
+          <div style="text-align:center;margin-bottom:20px;padding:20px 16px;background:var(--blue-bg);border-radius:10px">
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;font-weight:600">Service Price</div>
+            <div id="state-price" style="font-size:2.6rem;font-weight:800;color:var(--blue);line-height:1">
+              ₹<%= Number(svc.price).toLocaleString('en-IN') %>
+            </div>
+            <div id="price-note" style="font-size:12px;color:var(--text-muted);margin-top:6px">Base price · GST extra</div>
+          </div>
+
+          <!-- State selector -->
+          <div style="margin-bottom:16px">
+            <label style="font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.6px;display:block;margin-bottom:6px">
+              <i class="fas fa-map-marker-alt" style="color:var(--blue)"></i> Select Your State
+            </label>
+            <select id="state-select" onchange="onStateChange(this.value)"
+              style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;font-family:'Poppins',sans-serif;outline:none;background:#fff;cursor:pointer">
+              <option value="">— Select your state —</option>
+              <% ['Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Goa','Gujarat',
+                  'Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh',
+                  'Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab',
+                  'Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh',
+                  'Uttarakhand','West Bengal','Delhi','Jammu and Kashmir','Ladakh',
+                  'Chandigarh','Puducherry'].forEach(function(s){ %>
+              <option value="<%= s %>"><%= s %></option>
+              <% }); %>
+            </select>
+            <div id="geo-status" style="font-size:11px;color:var(--text-muted);margin-top:4px"></div>
+          </div>
+
+          <button id="add-cart-btn" onclick="addToCart()"
+            class="btn btn-primary btn-full mb-16" style="position:relative">
+            <i class="fas fa-cart-plus"></i> Add to Cart
+          </button>
+       
+          <a href="tel:+918952006555" class="btn btn-outline btn-full mb-16">
+            <i class="fas fa-phone"></i> Call Expert
+          </a>
+          <a href="https://wa.me/<%= _fs.whatsapp%>?text=Hi, I am interested in <%= encodeURIComponent(svc.name) %>" target="_blank" class="btn btn-full" style="background:#25d366;color:#fff;gap:8px">
+            <i class="fab fa-whatsapp"></i> WhatsApp Us
+          </a>
+
+          <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <% var benefitList = (locals.benefits && benefits.length) ? benefits : [
+              {icon:'fas fa-file-contract',       title:'Complete end-to-end filing'  },
+              {icon:'fas fa-bell',                title:'Real-time status updates'     },
+              {icon:'fas fa-indian-rupee-sign',   title:'Government fee included'     },
+              {icon:'fas fa-user-tie',            title:'Dedicated CA/CS manager'     },
+              {icon:'fas fa-envelope-open-text',  title:'Digital document delivery'   },
+              {icon:'fas fa-rotate-left',         title:'Money-back guarantee'        },
+            ]; %>
+            <% benefitList.forEach(function(b){ %>
+              <div style="display:flex;align-items:flex-start;gap:10px;font-size:13px;color:var(--text-med)">
+                <i class="<%= b.icon||'fas fa-check-circle' %>" style="color:var(--green);width:16px;flex-shrink:0;margin-top:2px"></i>
+                <div>
+                  <div style="font-weight:600;color:var(--text-dark)"><%= b.title %></div>
+                  <% if(b.description){ %><div style="font-size:12px"><%= b.description %></div><% } %>
+                </div>
+              </div>
+              <% }); %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Related Services -->
+    <% if(related.length){ %>
+    <div style="margin-top:60px" data-aos="fade-up">
+      <h2 style="font-size:1.4rem;margin-bottom:24px">Related Services</h2>
+      <div class="grid-3 svc-related-grid">
+        <% related.forEach(function(r,i){ %>
+        <div class="service-card" data-aos="fade-up" data-aos-delay="<%= (i%3)*80 %>" style="position:relative;overflow:hidden">
+          <% if(r.is_featured){ %>
+          <div style="position:absolute;top:14px;right:-22px;background:#f97316;color:#fff;font-size:9px;font-weight:700;padding:3px 28px;transform:rotate(45deg);letter-spacing:.6px;text-transform:uppercase;box-shadow:0 2px 6px rgba(249,115,22,.4)">Popular</div>
+          <% } %>
+          <div class="service-icon">
+            <% if(r.image){ %>
+            <img src="<%= r.image %>" alt="<%= r.name %>" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"/>
+            <% } else { %>
+            <i class="<%= r.icon %>"></i>
+            <% } %>
+          </div>
+          <h3><%= r.name %></h3>
+          <p><%= r.short_desc %></p>
+          <div class="service-footer">
+            <div class="service-price">
+              <i class="fas fa-indian-rupee-sign" style="font-size:14px"></i><%= Number(r.price).toLocaleString('en-IN') %>
+              <small> onwards</small>
+            </div>
+            <a href="/services/<%= r.slug %>" class="service-link">Know More <i class="fas fa-arrow-right"></i></a>
+          </div>
+        </div>
+        <% }); %>
+      </div>
+    </div>
+    <% } %>
+
+    <!-- Related Packages -->
+    <% if(locals.relatedPackages && relatedPackages.length){ %>
+    <div style="margin-top:60px" data-aos="fade-up">
+      <h2 style="font-size:1.4rem;margin-bottom:24px">Related Packages</h2>
+      <div class="pricing-grid">
+        <% relatedPackages.forEach(function(pkg,i){ %>
+        <div class="pricing-card <%= pkg.is_featured ? 'popular':'' %>" data-aos="fade-up" data-aos-delay="<%= i*100 %>">
+          <% if(pkg.is_featured){ %><span class="popular-badge">MOST POPULAR</span><% } %>
+          <div class="pricing-name"><%= pkg.name %></div>
+          <div class="pricing-price">
+            <span style="font-size:1.2rem;font-weight:500">₹</span><%= Number(pkg.price).toLocaleString('en-IN') %>
+          </div>
+          <div class="pricing-period">All inclusive · <%= pkg.service_count %> service<%= pkg.service_count!=1?'s':'' %> bundled</div>
+          <ul class="pricing-features">
+            <% if(pkg.short_desc){ %>
+            <li><i class="fas fa-check-circle"></i> <%= pkg.short_desc %></li>
+            <% } %>
+            <li><i class="fas fa-shield-halved"></i> 100% Secure Process</li>
+            <li><i class="fas fa-user-check"></i> Dedicated CA/CS Assigned</li>
+            <li><i class="fas fa-headset"></i> Priority Support</li>
+          </ul>
+          <a href="/packages/<%= pkg.slug %>" class="btn <%= pkg.is_featured ? 'btn-blue':'btn-outline' %> btn-full">View Details <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <% }); %>
+      </div>
+    </div>
+    <% } %>
+
+    <!-- Related Blogs -->
+    <% if(locals.relatedBlogs && relatedBlogs.length){ %>
+    <div style="margin-top:60px" data-aos="fade-up">
+      <h2 style="font-size:1.4rem;margin-bottom:24px">Related Articles</h2>
+      <div class="grid-3 svc-related-grid">
+        <% relatedBlogs.forEach(function(post,i){ %>
+        <div class="blog-card" data-aos="fade-up" data-aos-delay="<%= (i%3)*80 %>">
+          <div class="blog-thumb" style="background:var(--blue-bg)">
+            <% if(post.image){ %>
+            <img src="<%= post.image %>" alt="<%= post.title %>" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block"/>
+            <% } else { %>
+            <% var bicons=['fas fa-building','fas fa-file-invoice','fas fa-shield-halved','fas fa-trademark','fas fa-calculator','fas fa-gavel']; %>
+            <i class="<%= bicons[i%bicons.length] %>" style="color:var(--blue)"></i>
+            <% } %>
+          </div>
+          <div class="blog-body">
+            <% if(post.category_tag){ %><span class="blog-tag"><%= post.category_tag %></span><% } %>
+            <h3><%= post.title %></h3>
+            <p><%= (post.excerpt||'').substring(0,120) %>…</p>
+            <div class="blog-meta mb-16">
+              <i class="fas fa-user"></i> <%= post.author %> &nbsp;·&nbsp;
+              <i class="fas fa-calendar"></i>
+              <%= new Date(post.published_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) %>
+            </div>
+            <a href="/blog/<%= post.slug %>" class="blog-link">Read More <i class="fas fa-arrow-right"></i></a>
+          </div>
+        </div>
+        <% }); %>
+      </div>
+    </div>
+    <% } %>
+  </div>
+</section>
+
+<!-- ── Mobile Bottom Bar ─────────────────────────────── -->
+<div class="svc-mob-bar" id="svc-mob-bar">
+  <div class="svc-mob-bar-price">
+    <div class="label">Service Price</div>
+    <div class="amount" id="mob-bar-price">₹<%= Number(svc.price).toLocaleString('en-IN') %></div>
+    <div class="note" id="mob-bar-note">Base price · GST extra</div>
+  </div>
+  <button onclick="addToCart()" class="btn btn-primary" style="flex-shrink:0;padding:10px 18px;font-size:13px">
+    <i class="fas fa-cart-plus"></i> Add to Cart
+  </button>
+</div>
+
+<script>
+const SVC_ID      = <%= svc.id %>;
+const BASE_PRICE  = <%= svc.price %>;
+const BASE_USD    = <%= svc.price_usd != null ? svc.price_usd : 'null' %>;
+const BASE_EUR    = <%= svc.price_eur != null ? svc.price_eur : 'null' %>;
+let currentPrice  = BASE_PRICE;
+let currentState  = '';
+
+function fmtPrice(inr, usd, eur) {
+  const cur = CurrencyManager.get();
+  if (cur === 'USD' && usd != null) return '$' + Number(usd).toLocaleString('en-US');
+  if (cur === 'EUR' && eur != null) return '€' + Number(eur).toLocaleString('en-US');
+  return '₹' + Number(inr).toLocaleString('en-IN');
+}
+
+function getActivePrice() {
+  const cur = CurrencyManager.get();
+  if (cur === 'USD' && BASE_USD != null) return BASE_USD;
+  if (cur === 'EUR' && BASE_EUR != null) return BASE_EUR;
+  return currentPrice;
+}
+
+function refreshPriceDisplay() {
+  const priceEl    = document.getElementById('state-price');
+  const mobEl      = document.getElementById('mob-bar-price');
+  const displayVal = fmtPrice(currentPrice, BASE_USD, BASE_EUR);
+  if (priceEl) priceEl.textContent = displayVal;
+  if (mobEl)   mobEl.textContent   = displayVal;
+}
+
+document.addEventListener('currencychange', refreshPriceDisplay);
+document.addEventListener('DOMContentLoaded', refreshPriceDisplay);
+
+async function onStateChange(state) {
+  currentState = state;
+  if (!state) {
+    currentPrice = BASE_PRICE;
+    document.getElementById('state-price').textContent = fmtPrice(BASE_PRICE, BASE_USD, BASE_EUR);
+    document.getElementById('price-note').textContent  = 'Base price · GST extra';
+    return;
+  }
+  try {
+    const res  = await fetch('/api/service-prices?service_id=' + SVC_ID + '&state=' + encodeURIComponent(state));
+    const json = await res.json();
+    if (json.data && json.data.price !== undefined) {
+      currentPrice = parseFloat(json.data.price);
+      document.getElementById('state-price').textContent    = fmtPrice(currentPrice, BASE_USD, BASE_EUR);
+      document.getElementById('price-note').textContent     = 'State-specific price · ' + state;
+      document.getElementById('mob-bar-price').textContent  = fmtPrice(currentPrice, BASE_USD, BASE_EUR);
+      document.getElementById('mob-bar-note').textContent   = state;
+    } else {
+      currentPrice = BASE_PRICE;
+      document.getElementById('state-price').textContent    = fmtPrice(BASE_PRICE, BASE_USD, BASE_EUR);
+      document.getElementById('price-note').textContent     = 'Base price · GST extra';
+      document.getElementById('mob-bar-price').textContent  = fmtPrice(BASE_PRICE, BASE_USD, BASE_EUR);
+      document.getElementById('mob-bar-note').textContent   = 'Base price · GST extra';
+    }
+  } catch(e) { console.error(e); }
+}
+
+function setCartBtns(html, bg) {
+  ['add-cart-btn'].forEach(function(id) {
+    var b = document.getElementById(id);
+    if (b) { b.innerHTML = html; b.style.background = bg || ''; b.disabled = !bg; }
+  });
+  var mob = document.querySelector('.svc-mob-bar .btn');
+  if (mob) { mob.innerHTML = html; mob.style.background = bg || ''; mob.disabled = !bg; }
+}
+
+async function addToCart() {
+  if (!currentState) { alert('Please select your state first.'); return; }
+  setCartBtns('<i class="fas fa-spinner fa-spin"></i> Adding…', '#1a3c8f');
+  try {
+    const activeCur   = CurrencyManager.get();
+    const activePrice = getActivePrice();
+    const res  = await fetch('/api/cart/add', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ service_id: SVC_ID, state_name: currentState, price: activePrice, currency: activeCur })
+    });
+    const data = await res.json();
+    if (res.status === 401 || data.redirect) {
+      try {
+        sessionStorage.setItem('pendingCartItem', JSON.stringify({
+          service_id: SVC_ID, state_name: currentState, price: activePrice, currency: activeCur
+        }));
+      } catch(e) {}
+      window.location = '/login?next=/cart';
+      return;
+    }
+    if (data.success) {
+      setCartBtns('<i class="fas fa-check"></i> Added!', '#16a34a');
+      var badge = document.getElementById('cart-count-badge');
+      if (badge) { badge.textContent = data.count; badge.style.display = 'flex'; }
+      var mb = document.getElementById('mob-cart-badge');
+      if (mb) { mb.textContent = data.count; mb.style.display = 'inline-flex'; }
+      setTimeout(function() {
+        setCartBtns('<i class="fas fa-cart-plus"></i> Add to Cart', '');
+      }, 2000);
+    } else {
+      alert(data.message || 'Could not add to cart.');
+      setCartBtns('<i class="fas fa-cart-plus"></i> Add to Cart', '');
+    }
+  } catch(e) {
+    setCartBtns('<i class="fas fa-cart-plus"></i> Add to Cart', '');
+  }
+}
+
+// Init testimonial swiper + geo detect after DOM ready
+document.addEventListener('DOMContentLoaded', function() {
+  // Testimonial swiper
+  var swiperEl = document.querySelector('.svc-testi-swiper');
+  if (swiperEl) {
+    new Swiper('.svc-testi-swiper', {
+      slidesPerView: 1,
+      spaceBetween: 16,
+      loop: swiperEl.querySelectorAll('.swiper-slide').length > 1,
+      autoplay: { delay: 4500, disableOnInteraction: false, pauseOnMouseEnter: true },
+      pagination: { el: '.svc-testi-pagination', clickable: true },
+      breakpoints: { 640: { slidesPerView: swiperEl.querySelectorAll('.swiper-slide').length >= 2 ? 2 : 1 } }
+    });
+  }
+
+  // Geo-detect state
+  (async function detectState() {
+    try {
+      document.getElementById('geo-status').textContent = 'Detecting your location…';
+      const res  = await fetch('https://ipapi.co/json/');
+      const data = await res.json();
+      const region = data.region || '';
+      const sel = document.getElementById('state-select');
+      const opt = Array.from(sel.options).find(o => o.value.toLowerCase() === region.toLowerCase());
+      if (opt) {
+        sel.value = opt.value;
+        document.getElementById('geo-status').textContent = '📍 Auto-detected: ' + opt.value;
+        onStateChange(opt.value);
+      } else {
+        document.getElementById('geo-status').textContent = 'Select your state manually';
+      }
+    } catch(e) {
+      document.getElementById('geo-status').textContent = 'Select your state manually';
+    }
+  })();
+});
+</script>
+
+<%- include('partials/footer') %>

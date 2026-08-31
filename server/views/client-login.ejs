@@ -1,0 +1,75 @@
+<%- include('partials/header', { title }) %>
+<%- include('partials/navbar') %>
+
+<section class="section" style="min-height:80vh;display:flex;align-items:center;background:var(--bg-light)">
+  <div class="container" style="max-width:460px">
+    <div class="info-card" style="border-top:4px solid var(--blue);padding:40px 36px">
+
+      <div style="text-align:center;margin-bottom:28px">
+        <div style="width:60px;height:60px;border-radius:50%;background:var(--blue-bg);display:flex;align-items:center;justify-content:center;margin:0 auto 14px">
+          <i class="fas fa-user-circle" style="font-size:26px;color:var(--blue)"></i>
+        </div>
+        <h2 style="font-size:1.5rem;margin-bottom:4px">Welcome Back</h2>
+        <p style="color:var(--text-muted);font-size:14px">Login to your MFiling account</p>
+      </div>
+
+      <% if (locals.success) { %>
+      <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:12px 14px;margin-bottom:18px;display:flex;align-items:center;gap:10px;font-size:13.5px;color:#16a34a">
+        <i class="fas fa-circle-check"></i> <%= success %>
+      </div>
+      <% } %>
+      <% if (error) { %>
+      <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:12px 14px;margin-bottom:18px;display:flex;align-items:center;gap:10px;font-size:13.5px;color:#dc2626">
+        <i class="fas fa-circle-exclamation"></i> <%= error %>
+      </div>
+      <% } %>
+
+      <form method="POST" action="/login">
+        <input type="hidden" name="next" value="<%= next %>"/>
+
+        <div style="margin-bottom:16px">
+          <label style="display:block;font-size:13px;font-weight:600;color:var(--text-dark);margin-bottom:6px">Email Address <span style="color:#ef4444">*</span></label>
+          <input type="email" name="email" required autocomplete="email" placeholder="you@example.com"
+            style="width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;outline:none;transition:.2s;box-sizing:border-box"
+            onfocus="this.style.borderColor='var(--blue)'" onblur="this.style.borderColor='var(--border)'"/>
+        </div>
+
+        <div style="margin-bottom:8px">
+          <label style="display:block;font-size:13px;font-weight:600;color:var(--text-dark);margin-bottom:6px">Password <span style="color:#ef4444">*</span></label>
+          <div style="position:relative">
+            <input type="password" name="password" id="login-pw" required autocomplete="current-password" placeholder="Your password"
+              style="width:100%;padding:10px 40px 10px 14px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;outline:none;transition:.2s;box-sizing:border-box"
+              onfocus="this.style.borderColor='var(--blue)'" onblur="this.style.borderColor='var(--border)'"/>
+            <button type="button" onclick="togglePw('login-pw','eye-login')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text-muted);padding:0">
+              <i class="fas fa-eye" id="eye-login"></i>
+            </button>
+          </div>
+        </div>
+
+        <div style="text-align:right;margin-bottom:20px">
+          <a href="/forgot-password" style="font-size:13px;color:var(--blue);text-decoration:none">Forgot password?</a>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full" style="font-size:15px;padding:12px">
+          <i class="fas fa-sign-in-alt"></i> Login
+        </button>
+      </form>
+
+      <p style="text-align:center;margin-top:22px;font-size:13.5px;color:var(--text-muted)">
+        Don't have an account?
+        <a href="/signup<%= next ? '?next='+encodeURIComponent(next) : '' %>" style="color:var(--blue);font-weight:600;text-decoration:none">Create Account</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+function togglePw(inputId, iconId) {
+  var inp = document.getElementById(inputId);
+  var ico = document.getElementById(iconId);
+  if (inp.type === 'password') { inp.type = 'text'; ico.className = 'fas fa-eye-slash'; }
+  else { inp.type = 'password'; ico.className = 'fas fa-eye'; }
+}
+</script>
+
+<%- include('partials/footer') %>

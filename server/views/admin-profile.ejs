@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Profile – MFiling</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: #f1f5f9; min-height: 100vh; }
+
+    .topbar {
+      background: #1a3c8f; color: #fff;
+      padding: 0 24px; height: 56px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .topbar-brand { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .topbar-brand span { width:32px;height:32px;background:#fff;color:#1a3c8f;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800; }
+    .topbar-actions { display: flex; gap: 12px; align-items: center; }
+    .topbar-actions a {
+      color: rgba(255,255,255,.8); text-decoration: none; font-size: 13px;
+      display: flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 6px; transition: .15s;
+    }
+    .topbar-actions a:hover { background: rgba(255,255,255,.15); color: #fff; }
+
+    .page { max-width: 860px; margin: 32px auto; padding: 0 16px; }
+    .page-title { font-size: 1.4rem; font-weight: 700; color: #0f1c3f; margin-bottom: 24px; }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    @media(max-width:640px){ .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: #fff; border-radius: 12px;
+      padding: 28px; box-shadow: 0 1px 4px rgba(0,0,0,.07);
+    }
+    .card h3 {
+      font-size: 15px; font-weight: 700; color: #0f1c3f;
+      margin-bottom: 20px; padding-bottom: 12px;
+      border-bottom: 2px solid #f1f5f9;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .card h3 i { color: #1a3c8f; }
+
+    .alert { padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 18px; display: flex; align-items: center; gap: 8px; }
+    .alert-success { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+    .alert-error   { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; color: #6b7280; margin-bottom: 5px; text-transform: uppercase; letter-spacing: .5px; }
+    .form-group input {
+      width: 100%; padding: 9px 12px;
+      border: 1.5px solid #e5e7eb; border-radius: 7px;
+      font-size: 14px; color: #111827; outline: none;
+      transition: border-color .2s;
+    }
+    .form-group input:focus { border-color: #1a3c8f; }
+    .form-group input[readonly] { background: #f8fafc; color: #6b7280; cursor: not-allowed; }
+
+    .pw-wrap { position: relative; }
+    .pw-wrap input { padding-right: 38px; }
+    .pw-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: #9ca3af; }
+
+    .btn { padding: 9px 20px; border-radius: 7px; border: none; cursor: pointer; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; transition: .15s; }
+    .btn-primary { background: #1a3c8f; color: #fff; }
+    .btn-primary:hover { background: #0f2560; }
+    .btn-outline { background: #fff; color: #374151; border: 1.5px solid #d1d5db; }
+    .btn-outline:hover { border-color: #1a3c8f; color: #1a3c8f; }
+
+    .info-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f1f5f9; font-size: 13px; }
+    .info-row:last-child { border-bottom: none; }
+    .info-label { color: #6b7280; font-weight: 600; }
+    .info-val { color: #111827; }
+    .badge { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+    .badge-active   { background: #dcfce7; color: #16a34a; }
+    .badge-inactive { background: #fee2e2; color: #dc2626; }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-brand">
+    <span>M</span> MFiling Admin
+  </div>
+  <div class="topbar-actions">
+    <a href="/admin"><i class="fas fa-gauge"></i> Dashboard</a>
+    <a href="/admin/logout"><i class="fas fa-right-from-bracket"></i> Logout</a>
+  </div>
+</div>
+
+<div class="page">
+  <div class="page-title"><i class="fas fa-user-circle" style="color:#1a3c8f;margin-right:8px"></i>My Profile</div>
+
+  <% if (success) { %>
+  <div class="alert alert-success"><i class="fas fa-circle-check"></i> <%= success %></div>
+  <% } %>
+  <% if (error) { %>
+  <div class="alert alert-error"><i class="fas fa-circle-exclamation"></i> <%= error %></div>
+  <% } %>
+
+  <div class="grid">
+
+    <!-- Account Info -->
+    <div class="card">
+      <h3><i class="fas fa-id-card"></i> Account Info</h3>
+      <div class="info-row"><span class="info-label">Admin ID</span><span class="info-val">#<%= admin.id %></span></div>
+      <div class="info-row"><span class="info-label">Member Since</span><span class="info-val"><%= new Date(admin.created_date).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}) %></span></div>
+      <div class="info-row"><span class="info-label">Status</span><span class="info-val"><span class="badge badge-<%= admin.status %>"><%= admin.status %></span></span></div>
+    </div>
+
+    <!-- Update Profile -->
+    <div class="card">
+      <h3><i class="fas fa-pen"></i> Update Profile</h3>
+      <form method="POST" action="/admin/profile">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" name="username" value="<%= admin.username %>" required disabled>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" name="email" value="<%= admin.email %>" required>
+        </div>
+        <div class="form-group">
+          <label>Mobile No</label>
+          <input type="text" name="mobile_no" value="<%= admin.mobile_no || '' %>" placeholder="+91 XXXXX XXXXX">
+        </div>
+        <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Changes</button>
+      </form>
+    </div>
+
+    <!-- Change Password -->
+    <div class="card" style="grid-column:1/-1">
+      <h3><i class="fas fa-lock"></i> Change Password</h3>
+      <form method="POST" action="/admin/change-password" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;align-items:end">
+        <div class="form-group" style="margin:0">
+          <label>Current Password</label>
+          <div class="pw-wrap">
+            <input type="password" name="current_password" id="cp" placeholder="Current password" required>
+            <button type="button" class="pw-toggle" onclick="tog('cp','cp-eye')"><i id="cp-eye" class="fas fa-eye"></i></button>
+          </div>
+        </div>
+        <div class="form-group" style="margin:0">
+          <label>New Password</label>
+          <div class="pw-wrap">
+            <input type="password" name="new_password" id="np" placeholder="Min 6 characters" required>
+            <button type="button" class="pw-toggle" onclick="tog('np','np-eye')"><i id="np-eye" class="fas fa-eye"></i></button>
+          </div>
+        </div>
+        <div class="form-group" style="margin:0">
+          <label>Confirm Password</label>
+          <div class="pw-wrap">
+            <input type="password" name="confirm_password" id="cnp" placeholder="Repeat new password" required>
+            <button type="button" class="pw-toggle" onclick="tog('cnp','cnp-eye')"><i id="cnp-eye" class="fas fa-eye"></i></button>
+          </div>
+        </div>
+        <div style="grid-column:1/-1">
+          <button type="submit" class="btn btn-primary"><i class="fas fa-key"></i> Change Password</button>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function tog(fId, eId) {
+  const f = document.getElementById(fId), e = document.getElementById(eId);
+  if (f.type === 'password') { f.type = 'text'; e.className = 'fas fa-eye-slash'; }
+  else { f.type = 'password'; e.className = 'fas fa-eye'; }
+}
+</script>
+</body>
+</html>

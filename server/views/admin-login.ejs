@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login – MFiling</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #0f1c3f 0%, #1a3c8f 50%, #0f1c3f 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .login-wrap {
+      width: 100%;
+      max-width: 420px;
+      padding: 16px;
+    }
+    .login-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 40px 36px;
+      box-shadow: 0 24px 60px rgba(0,0,0,.35);
+    }
+    .brand {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .brand-icon {
+      width: 56px; height: 56px;
+      background: #1a3c8f;
+      border-radius: 14px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 26px; font-weight: 800; color: #fff;
+      margin-bottom: 12px;
+    }
+    .brand h1 { font-size: 1.5rem; color: #0f1c3f; font-weight: 700; }
+    .brand p  { font-size: 13px; color: #64748b; margin-top: 4px; }
+    .alert-err {
+      background: #fef2f2; color: #dc2626;
+      border: 1px solid #fecaca; border-radius: 8px;
+      padding: 10px 14px; font-size: 13px; margin-bottom: 20px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .form-group { margin-bottom: 18px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px; }
+    .input-wrap { position: relative; }
+    .input-wrap i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #9ca3af; font-size: 14px; }
+    .form-group input {
+      width: 100%; padding: 10px 12px 10px 36px;
+      border: 1.5px solid #e5e7eb; border-radius: 8px;
+      font-size: 14px; color: #111827;
+      transition: border-color .2s;
+      outline: none;
+    }
+    .form-group input:focus { border-color: #1a3c8f; }
+    .toggle-pw {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; cursor: pointer; color: #9ca3af; font-size: 14px;
+    }
+    .btn-login {
+      width: 100%; padding: 12px;
+      background: #1a3c8f; color: #fff;
+      border: none; border-radius: 8px;
+      font-size: 15px; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: background .2s;
+      margin-top: 4px;
+    }
+    .btn-login:hover { background: #0f2560; }
+    .tool-link {
+      text-align: center; margin-top: 20px;
+      font-size: 12px; color: #9ca3af;
+    }
+    .tool-link a { color: #1a3c8f; text-decoration: none; font-weight: 600; }
+    .tool-link a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="brand">
+        <div class="brand-icon">M</div>
+        <h1>Admin Portal</h1>
+        <p>Sign in to manage MFiling</p>
+      </div>
+
+      <% if (error) { %>
+      <div class="alert-err"><i class="fas fa-circle-exclamation"></i> <%= error %></div>
+      <% } %>
+
+      <form method="POST" action="/admin/login">
+        <div class="form-group">
+          <label>Username or Email</label>
+          <div class="input-wrap">
+            <i class="fas fa-user"></i>
+            <input type="text" name="username" placeholder="Enter username or email" required autofocus>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <div class="input-wrap">
+            <i class="fas fa-lock"></i>
+            <input type="password" name="password" id="pw-field" placeholder="Enter password" required>
+            <button type="button" class="toggle-pw" onclick="togglePw()">
+              <i class="fas fa-eye" id="pw-eye"></i>
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="btn-login">
+          <i class="fas fa-right-to-bracket"></i> Sign In
+        </button>
+      </form>
+
+      <div class="tool-link">
+        <a href="/admin/password-tool" target="_blank"><i class="fas fa-key"></i> Password Hash Tool</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function togglePw() {
+      const f = document.getElementById('pw-field');
+      const e = document.getElementById('pw-eye');
+      if (f.type === 'password') { f.type = 'text'; e.className = 'fas fa-eye-slash'; }
+      else { f.type = 'password'; e.className = 'fas fa-eye'; }
+    }
+  </script>
+</body>
+</html>

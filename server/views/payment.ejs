@@ -1,0 +1,76 @@
+<%- include('partials/header', { title }) %>
+<%- include('partials/navbar') %>
+
+<section class="section" style="min-height:70vh;display:flex;align-items:center;background:var(--bg-light);padding:40px 0">
+  <div class="container" style="max-width:560px">
+    <div class="info-card" style="border-top:4px solid var(--blue);padding:40px 36px;text-align:center">
+
+      <!-- Order confirmed icon -->
+      <div style="width:72px;height:72px;border-radius:50%;background:#f0fdf4;display:flex;align-items:center;justify-content:center;margin:0 auto 20px">
+        <i class="fas fa-circle-check" style="font-size:34px;color:#059669"></i>
+      </div>
+      <h2 style="font-size:1.6rem;margin-bottom:6px">Order Placed!</h2>
+      <p style="color:var(--text-muted);margin-bottom:28px;font-size:15px">Your order has been received. Our team will contact you shortly to complete the process.</p>
+
+      <!-- Order ID badge -->
+      <div id="order-badge" style="display:inline-flex;align-items:center;gap:8px;background:var(--blue-bg);border:1px solid #bfdbfe;border-radius:10px;padding:10px 20px;margin-bottom:24px">
+        <i class="fas fa-receipt" style="color:var(--blue)"></i>
+        <span style="font-size:14px;font-weight:600;color:var(--blue)">Order ID: <span id="order-id-display">—</span></span>
+      </div>
+
+      <!-- Payment options info -->
+      <div style="background:var(--bg-light);border-radius:12px;padding:18px;margin-bottom:24px;text-align:left">
+        <div style="font-size:12px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px">Payment Options</div>
+        <% [['fab fa-google-pay','Google Pay'],['fas fa-credit-card','Credit / Debit Card'],['fas fa-university','Net Banking'],['fas fa-mobile-alt','UPI']].forEach(function(p){ %>
+        <div style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-med);margin-bottom:8px">
+          <i class="<%= p[0] %>" style="width:18px;color:var(--blue)"></i> <%= p[1] %>
+        </div>
+        <% }); %>
+        <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:12px;color:var(--text-muted)">
+          <i class="fas fa-info-circle" style="color:var(--orange);margin-right:4px"></i>
+          Payment gateway integration coming soon. Our team will reach out within 24 hours.
+        </div>
+      </div>
+
+      <!-- Action buttons -->
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <a href="/my-services" class="btn btn-primary btn-full" style="font-size:15px">
+          <i class="fas fa-briefcase"></i> View My Services
+        </a>
+        <a href="/services" class="btn btn-outline btn-full" style="font-size:14px">
+          <i class="fas fa-plus"></i> Add More Services
+        </a>
+        <% var _fs = locals.siteSettings || {}; %>
+        <a id="wa-btn" href="https://wa.me/<%= _fs.whatsapp || '918952006555' %>"
+           target="_blank" class="btn btn-full" style="background:#25d366;color:#fff;font-size:14px;border:none">
+          <i class="fab fa-whatsapp"></i> Chat on WhatsApp for Payment
+        </a>
+      </div>
+
+      <!-- Trust row -->
+      <div style="display:flex;justify-content:center;gap:20px;margin-top:24px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted)"><i class="fas fa-shield-halved" style="color:var(--green)"></i> Secure</div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted)"><i class="fas fa-user-check" style="color:var(--green)"></i> Dedicated CA/CS</div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted)"><i class="fas fa-rotate-left" style="color:var(--green)"></i> Money-back</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+  var params  = new URLSearchParams(window.location.search);
+  var orderId = params.get('order') || '';
+  if (orderId) {
+    document.getElementById('order-id-display').textContent = '#' + orderId;
+    var waBtn = document.getElementById('wa-btn');
+    if (waBtn) {
+      var base = waBtn.getAttribute('href');
+      var msg  = encodeURIComponent('Hi, I placed Order #' + orderId + ' on MFiling. Please help me with the payment.');
+      waBtn.setAttribute('href', base + '?text=' + msg);
+    }
+  }
+})();
+</script>
+
+<%- include('partials/footer') %>

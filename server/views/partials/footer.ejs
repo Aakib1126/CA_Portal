@@ -1,0 +1,145 @@
+<% var _fs = locals.siteSettings || {}; %>
+
+<!-- ── CTA Banner ─────────────────────────────────────── -->
+<section class="cta-banner">
+  <div class="container">
+    <h2><%= _fs.cta_heading || 'Ready to Start or Grow Your Business?' %></h2>
+    <p><%= _fs.cta_subtext  || 'Talk to our expert CAs and CSs today — free consultation, zero obligation.' %></p>
+    <div class="cta-btns">
+      <a href="<%= _fs.cta_btn1_link || '/contact' %>" class="btn btn-primary btn-lg"><%= _fs.cta_btn1_text || 'Get Free Consultation' %></a>
+      <a href="tel:<%= (_fs.phone||'+918952006555').replace(/\s/g,'') %>" class="btn btn-outline-white btn-lg">
+        <i class="fas fa-phone"></i> Call Now
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ── Footer ────────────────────────────────────────── -->
+<footer class="footer">
+  <div class="footer-top">
+    <div class="container">
+      <div class="footer-grid">
+
+        <!-- Brand -->
+        <div class="footer-brand">
+          <div class="logo">
+            <% if (_fs.footer_logo) { %>
+            <img src="<%= _fs.footer_logo %>" alt="<%= _fs.site_name || 'CA OFFICE AUTOMATION' %>" style="height:44px;width:auto;max-width:180px;object-fit:contain;display:block">
+            <% } else { %>
+            <div class="logo-icon">CA</div>
+            <span class="logo-text"><%= _fs.site_name || 'CA OFFICE AUTOMATION' %></span>
+            <% } %>
+          </div>
+          <p><%= _fs.footer_about || "India's trusted platform for business registration, compliance, GST, and tax filing. Supported by expert CAs and Company Secretaries." %></p>
+          <div class="footer-social">
+            <% if(_fs.facebook_url){ %><a href="<%= _fs.facebook_url %>" target="_blank" rel="noopener"><i class="fab fa-facebook-f"></i></a><% } %>
+            <% if(_fs.linkedin_url){ %><a href="<%= _fs.linkedin_url %>" target="_blank" rel="noopener"><i class="fab fa-linkedin-in"></i></a><% } %>
+            <% if(_fs.youtube_url){  %><a href="<%= _fs.youtube_url  %>" target="_blank" rel="noopener"><i class="fab fa-youtube"></i></a><% } %>
+            <% if(_fs.twitter_url){ %><a href="<%= _fs.twitter_url  %>" target="_blank" rel="noopener"><i class="fab fa-x-twitter"></i></a><% } %>
+          </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="footer-col">
+          <h4><%= _fs.footer_col2_title || 'Quick Links' %></h4>
+          <ul>
+            <%
+              var _quickLinks = [];
+              try { _quickLinks = JSON.parse(_fs.footer_quick_links || '[]'); } catch(e) {}
+              if (!_quickLinks.length) {
+                _quickLinks = [
+                  {label:'Home',     url:'/'},
+                  {label:'Services', url:'/services'},
+                  {label:'Blog',     url:'/blog'},
+                  {label:'About Us', url:'/about'},
+                  {label:'Contact',  url:'/contact'}
+                ];
+              }
+            %>
+            <% _quickLinks.forEach(function(lnk){ %>
+            <li><a href="<%= lnk.url %>"><i class="fas fa-chevron-right" style="font-size:10px"></i> <%= lnk.label %></a></li>
+            <% }); %>
+          </ul>
+        </div>
+
+        <!-- Popular Services -->
+        <div class="footer-col">
+          <h4><%= _fs.footer_col3_title || 'Popular Services' %></h4>
+          <ul>
+            <% (popularServices || []).forEach(function(svc) { %>
+            <li><a href="/services/<%= svc.slug %>"><i class="fas fa-chevron-right" style="font-size:10px"></i> <%= svc.name %></a></li>
+            <% }); %>
+          </ul>
+        </div>
+
+        <!-- Contact -->
+        <div class="footer-col">
+          <h4><%= _fs.footer_col4_title || 'Contact Us' %></h4>
+          <div class="footer-contact-item">
+            <i class="fas fa-phone"></i>
+            <div><a href="tel:<%= (_fs.phone||'+918952006555').replace(/\s/g,'') %>"><%= _fs.phone || '+91 89520 06555' %></a></div>
+          </div>
+          <div class="footer-contact-item">
+            <i class="fas fa-envelope"></i>
+            <div><a href="mailto:<%= _fs.email || 'info@mfiling.com' %>"><%= _fs.email || 'info@mfiling.com' %></a></div>
+          </div>
+          <div class="footer-contact-item">
+            <i class="fas fa-clock"></i>
+            <div><%= _fs.working_hours || 'Mon–Sat: 9 AM – 7 PM' %> IST</div>
+          </div>
+          <div class="footer-contact-item">
+            <i class="fas fa-map-marker-alt"></i>
+            <div><%= _fs.address || 'Pan India — Online Services' %></div>
+          </div>
+          <a href="https://wa.me/<%= _fs.whatsapp || '918952006555' %>" class="btn btn-primary btn-sm" style="margin-top:14px">
+            <i class="fab fa-whatsapp"></i> WhatsApp Us
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="footer-bottom">
+      <p>&copy; <%= new Date().getFullYear() %> <%= _fs.site_name || 'CA OFFICE AUTOMATION' %>. All rights reserved.</p>
+      <div class="footer-legal">
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Service</a>
+        <a href="/refund">Refund Policy</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ── WhatsApp Float ─────────────────────────────────── -->
+<div class="whatsapp-float">
+  <span class="whatsapp-label"><%= _fs.whatsapp_label || 'Chat with us' %></span>
+  <a href="https://wa.me/<%= _fs.whatsapp || '918952006555' %>" target="_blank" class="whatsapp-btn" title="Chat on WhatsApp">
+    <i class="fab fa-whatsapp"></i>
+  </a>
+</div>
+
+<!-- ── Scroll Top ────────────────────────────────────── -->
+<button class="scroll-top" id="scroll-top" aria-label="Scroll to top">
+  <i class="fas fa-arrow-up"></i>
+</button>
+
+<!-- ── Scripts ───────────────────────────────────────── -->
+<script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="/js/main.js"></script>
+<script>
+(function(){
+  fetch('/api/cart/count').then(r=>r.json()).then(function(d){
+    if(d.count>0){
+      var b=document.getElementById('cart-count-badge');
+      if(b){b.textContent=d.count;b.style.display='flex';}
+      var mb=document.getElementById('mob-cart-badge');
+      if(mb){mb.textContent=d.count;mb.style.display='inline-flex';}
+    }
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>

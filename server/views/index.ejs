@@ -1,0 +1,341 @@
+<%- include('partials/header', { title }) %>
+<%- include('partials/navbar') %>
+
+<!-- ══ HERO ══════════════════════════════════════════════ -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-badge" data-aos="fade-down">
+        <i class="fas fa-certificate" style="color:var(--orange)"></i>
+        <%= (siteSettings||{}).trust_badge || 'Trusted by 10,000+ Businesses Across India' %>
+      </div>
+      <% var _ht = (siteSettings||{}).hero_title || 'Register & Grow Your||Business in India';
+         var _htParts = _ht.split('||'); %>
+      <h1 data-aos="fade-up">
+        <% if (_htParts.length > 1) { %>
+          <%= _htParts[0].trim() %><br/>
+          <span><%= _htParts[1].trim() %></span>
+        <% } else { %>
+          <%= _ht %>
+        <% } %>
+      </h1>
+      <p class="subtitle" data-aos="fade-up" data-aos-delay="80">
+        <%= (siteSettings||{}).hero_subtitle || 'Expert CA & CS support for Company Registration, GST, Trademark, ITR Filing, and complete Compliance — fast, affordable, 100% online.' %>
+      </p>
+      <div class="hero-btns" data-aos="fade-up" data-aos-delay="150">
+        <a href="<%= (siteSettings||{}).hero_cta_link || '/contact' %>" class="btn btn-primary btn-lg">
+          <%= (siteSettings||{}).hero_cta_text || 'Get Free Consultation' %> <i class="fas fa-arrow-right"></i>
+        </a>
+        <a href="tel:<%= ((siteSettings||{}).phone || '+918952006555').replace(/\s/g,'') %>" class="btn btn-outline-white btn-lg">
+          <i class="fas fa-phone"></i> Call Expert Now
+        </a>
+      </div>
+      <div class="hero-trust" data-aos="fade-up" data-aos-delay="220">
+        <div class="hero-trust-item"><i class="fas fa-user-tie"></i> Expert CA &amp; CS Team</div>
+        <div class="hero-trust-item"><i class="fas fa-shield-halved"></i> 100% Secure &amp; Confidential</div>
+        <div class="hero-trust-item"><i class="fas fa-bolt"></i> Fast Processing</div>
+        <div class="hero-trust-item"><i class="fas fa-indian-rupee-sign"></i> Transparent Pricing</div>
+      </div>
+      <div class="hero-services" data-aos="fade-up" data-aos-delay="300">
+        <% featured.slice(0,6).forEach(function(s){ %>
+        <a href="/services/<%= s.slug %>" class="hero-service-tag"><%= s.name %></a>
+        <% }); %>
+      </div>
+    </div>
+  </div>
+  <div class="hero-wave">
+    <svg viewBox="0 0 1440 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0 60L60 48C120 36 240 12 360 6C480 0 600 12 720 20C840 28 960 32 1080 26C1200 20 1320 8 1380 2L1440 0V60H0Z" fill="#f8faff"/>
+    </svg>
+  </div>
+</section>
+
+
+
+<!-- ══ STATS ══════════════════════════════════════════════ -->
+<% var _st = siteSettings || {};
+   var _stats = [
+     { num: _st.stat1_num||'10,000', sfx: _st.stat1_sfx||'+',    lbl: _st.stat1_lbl||'Happy Clients'     },
+     { num: _st.stat2_num||'500',    sfx: _st.stat2_sfx||'+',    lbl: _st.stat2_lbl||'Services Offered'  },
+     { num: _st.stat3_num||'50',     sfx: _st.stat3_sfx||'+',    lbl: _st.stat3_lbl||'Expert CAs & CSs'  },
+     { num: _st.stat4_num||'8',      sfx: _st.stat4_sfx||' Yrs', lbl: _st.stat4_lbl||'Experience'        },
+   ]; %>
+<div class="stats-bar">
+  <div class="container">
+    <% _stats.forEach(function(s){ %>
+    <div class="stat-item">
+      <span class="stat-value" data-count="<%= s.num.replace(/[^0-9]/g,'') %>" data-suffix="<%= s.sfx %>"><%= s.num %><%= s.sfx %></span>
+      <span class="stat-label"><%= s.lbl %></span>
+    </div>
+    <% }); %>
+  </div>
+</div>
+
+
+<!-- ══ WHY CHOOSE US ═══════════════════════════════════════ -->
+<% var _wcuH=(siteSettings||{}).wcu_heading||'We Make Business Compliance||Easy & Affordable'; var _wcuP=_wcuH.split('||'); %>
+<section class="section section-bg">
+  <div class="container">
+    <div class="section-title" data-aos="fade-up">
+      <div class="badge"><%= (siteSettings||{}).wcu_badge||'Why Choose MFiling' %></div>
+      <h2><%= _wcuP[0] %><% if(_wcuP.length>1){ %><span style="color:var(--blue)"><%= _wcuP[1].trim() %></span><% } %></h2>
+      <p><%= (siteSettings||{}).wcu_subtext||'Trusted by 10,000+ businesses across India for expert CA & CS services.' %></p>
+    </div>
+    <%
+      var palette = ['#1a3c8f','#f97316','#059669','#7c3aed','#dc2626','#d97706','#0891b2','#db2777'];
+      var whyItems = (locals.whyUs && whyUs.length) ? whyUs : [];
+    %>
+    <div class="grid-4">
+      <% whyItems.forEach(function(w,i){ var c=palette[i%palette.length]; %>
+      <div class="cat-card" data-aos="fade-up" data-aos-delay="<%= (i%4)*60 %>">
+        <div class="cat-icon why-icon-box" data-color="<%= c %>">
+          <i class="<%= w.icon %> why-icon-i"></i>
+        </div>
+        <h3><%= w.title %></h3>
+        <p><%= w.description %></p>
+      </div>
+      <% }); %>
+    </div>
+    <script>
+      document.querySelectorAll('.why-icon-box').forEach(function(el){
+        var c=el.dataset.color;
+        el.style.background=c+'20';
+        el.querySelector('.why-icon-i').style.color=c;
+      });
+    </script>
+    <div class="text-center mt-32" data-aos="fade-up">
+      <a href="<%= (siteSettings||{}).wcu_btn_link||'/about' %>" class="btn btn-blue"><%= (siteSettings||{}).wcu_btn_text||'Learn More About Us' %> <i class="fas fa-arrow-right"></i></a>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ FEATURED SERVICES ═══════════════════════════════════ -->
+<% var _svcH=(siteSettings||{}).svc_heading||'Our Most Popular Services'; var _svcP=_svcH.split('||'); %>
+<section class="section">
+  <div class="container">
+    <div class="section-title" data-aos="fade-up">
+      <div class="badge"><%= (siteSettings||{}).svc_badge||'Our Services' %></div>
+      <h2><%= _svcP[0] %><% if(_svcP.length>1){ %><span style="color:var(--blue)"><%= _svcP[1].trim() %></span><% } %></h2>
+      <p><%= (siteSettings||{}).svc_subtext||'Chosen by thousands of entrepreneurs and businesses across India.' %></p>
+    </div>
+    <div class="grid-3">
+      <% featured.forEach(function(svc, i){ %>
+      <div class="service-card" data-aos="fade-up" data-aos-delay="<%= (i%3)*80 %>" style="position:relative;overflow:hidden">
+        <% if(svc.is_featured){ %>
+        <div style="position:absolute;top:14px;right:-22px;background:#f97316;color:#fff;font-size:9px;font-weight:700;padding:3px 28px;transform:rotate(45deg);letter-spacing:.6px;text-transform:uppercase;box-shadow:0 2px 6px rgba(249,115,22,.4)">Popular</div>
+        <% } %>
+        <div class="service-icon">
+          <% if(svc.image){ %>
+          <img src="<%= svc.image %>" alt="<%= svc.name %>" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"/>
+          <% } else { %>
+          <i class="<%= svc.icon %>"></i>
+          <% } %>
+        </div>
+        <h3><%= svc.name %></h3>
+        <p><%= svc.short_desc %></p>
+        <div class="service-footer">
+          <div class="service-price">
+            <span data-price-inr="<%= svc.price %>" data-price-usd="<%= svc.price_usd||'' %>" data-price-eur="<%= svc.price_eur||'' %>">₹<%= Number(svc.price).toLocaleString('en-IN') %></span><small> onwards</small>
+          </div>
+          <a href="/services/<%= svc.slug %>" class="service-link">
+            Know More <i class="fas fa-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+      <% }); %>
+    </div>
+    <div class="text-center mt-32" data-aos="fade-up">
+      <a href="<%= (siteSettings||{}).svc_btn_link||'/services' %>" class="btn btn-blue btn-lg"><%= (siteSettings||{}).svc_btn_text||'View All Services' %> <i class="fas fa-arrow-right"></i></a>
+    </div>
+  </div>
+</section>
+
+
+
+<!-- ══ HOW IT WORKS ════════════════════════════════════════ -->
+<section class="section">
+  <div class="container">
+    <div class="section-title" data-aos="fade-up">
+      <div class="badge"><%= (siteSettings||{}).hiw_badge||'Process' %></div>
+      <h2><%= (siteSettings||{}).hiw_heading||'How It Works — 4 Simple Steps' %></h2>
+    </div>
+    <% var _hiw = siteSettings || {};
+       var _hiwCount = Math.max(1, parseInt(_hiw.hiw_step_count || '4'));
+       var _hiwDefaults = ['Choose a Service','Submit Documents','Expert Review','Done & Delivered'];
+       var _hiwSteps = [];
+       for (var _hi = 1; _hi <= _hiwCount; _hi++) {
+         _hiwSteps.push({
+           n: String(_hi),
+           title: _hiw['hiw_step'+_hi+'_title'] || (_hiwDefaults[_hi-1] || 'Step '+_hi),
+           desc:  _hiw['hiw_step'+_hi+'_desc']  || ''
+         });
+       } %>
+    <div class="steps-grid">
+      <% _hiwSteps.forEach(function(step,i){ %>
+      <div class="step-card" data-aos="fade-up" data-aos-delay="<%= i*100 %>">
+        <div class="step-num"><%= step.n %></div>
+        <h4><%= step.title %></h4>
+        <p><%= step.desc %></p>
+      </div>
+      <% }); %>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PACKAGES ═════════════════════════════════════════════ -->
+<% if(locals.packages && packages.length){ %>
+<section class="section section-bg">
+  <div class="container">
+    <div class="section-title" data-aos="fade-up">
+      <div class="badge">Packages</div>
+      <h2>Simple, Transparent <span style="color:var(--blue)">Packages</span></h2>
+      <p>All-in-one compliance packages — bundled services at one price.</p>
+    </div>
+    <div class="pricing-grid">
+      <% packages.forEach(function(pkg,i){ %>
+      <div class="pricing-card <%= pkg.is_featured ? 'popular':'' %>" data-aos="fade-up" data-aos-delay="<%= i*100 %>">
+        <% if(pkg.is_featured){ %><span class="popular-badge">MOST POPULAR</span><% } %>
+        <% if(pkg.cat_name){ %>
+        <div style="font-size:10px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px"><%= pkg.cat_name %></div>
+        <% } %>
+        <div class="pricing-name"><%= pkg.name %></div>
+        <div class="pricing-price">
+          <span data-price-inr="<%= pkg.price %>" data-price-usd="<%= pkg.price_usd||'' %>" data-price-eur="<%= pkg.price_eur||'' %>" style="font-size:inherit;font-weight:inherit">₹<%= Number(pkg.price).toLocaleString('en-IN') %></span>
+        </div>
+        <div class="pricing-period">All inclusive · <%= pkg.service_count %> service<%= pkg.service_count!=1?'s':'' %> bundled</div>
+        <ul class="pricing-features">
+          <% if(pkg.short_desc){ %>
+          <li><i class="fas fa-check-circle"></i> <%= pkg.short_desc %></li>
+          <% } %>
+          <li><i class="fas fa-shield-halved"></i> 100% Secure Process</li>
+          <li><i class="fas fa-user-check"></i> Dedicated CA/CS Assigned</li>
+          <li><i class="fas fa-headset"></i> Priority Support</li>
+        </ul>
+        <a href="/packages/<%= pkg.slug %>" class="btn <%= pkg.is_featured ? 'btn-blue':'btn-outline' %> btn-full">View Details <i class="fas fa-arrow-right"></i></a>
+      </div>
+      <% }); %>
+    </div>
+    <p class="text-center mt-24" style="color:var(--text-muted);font-size:14px" data-aos="fade-up">
+      Need a custom package? <a href="/contact" style="color:var(--blue);font-weight:600">Contact us</a> for a tailored solution.
+    </p>
+  </div>
+</section>
+<% } %>
+
+<!-- ══ TESTIMONIALS ════════════════════════════════════════ -->
+<section class="section" style="overflow:hidden">
+  <div class="container">
+    <div class="section-title" data-aos="fade-up">
+      <div class="badge"><%= (siteSettings||{}).testi_badge||'Testimonials' %></div>
+      <h2><%= (siteSettings||{}).testi_heading||'What Our Clients Say' %></h2>
+      <p><%= (siteSettings||{}).testi_subtext||'Join 10,000+ businesses who trust MFiling for their compliance needs.' %></p>
+    </div>
+  </div>
+
+  <!-- Swiper slider — full-width overflow -->
+  <div class="swiper testi-swiper" style="padding:10px 0 50px">
+    <div class="swiper-wrapper">
+      <% testimonials.forEach(function(t){ %>
+      <div class="swiper-slide" style="height:auto">
+        <div class="testimonial-card" style="height:100%;margin:0 20px 10px 20px;display:flex;flex-direction:column">
+          <div style="color:#f97316;font-size:15px;margin-bottom:10px">
+            <% var stars = Math.round(t.rating||5); for(var s=0;s<stars;s++){ %><i class="fas fa-star"></i><% } %>
+          </div>
+          <p class="testimonial-text" style="flex:1">"<%= t.review %>"</p>
+          <div class="testimonial-author">
+            <div class="author-avatar" style="background:<%= t.color %>"><%= t.initials %></div>
+            <div>
+              <div class="author-name"><%= t.name %></div>
+              <div class="author-role"><%= t.role %><% if(t.company){ %>, <%= t.company %><% } %></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <% }); %>
+    </div>
+    <div class="swiper-pagination testi-pagination"></div>
+  </div>
+</section>
+
+<script>
+(function(){
+  var swiper = new Swiper('.testi-swiper', {
+    slidesPerView: 1,
+    spaceBetween: 24,
+    loop: true,
+    autoplay: { delay: 4000, disableOnInteraction: false, pauseOnMouseEnter: true },
+    pagination: { el: '.testi-pagination', clickable: true },
+    breakpoints: {
+      640:  { slidesPerView: 2 },
+      1024: { slidesPerView: 3 },
+    }
+  });
+})();
+</script>
+
+<!-- ══ BLOG ════════════════════════════════════════════════ -->
+<section class="section">
+  <div class="container">
+    <div class="section-title" data-aos="fade-up">
+      <% var _blH=(siteSettings||{}).blog_heading||'Latest||Articles & Insights'; var _blP=_blH.split('||'); %>
+      <div class="badge"><%= (siteSettings||{}).blog_badge||'Blog' %></div>
+      <h2><%= _blP[0] %><% if(_blP.length>1){ %><span style="color:var(--blue)"><%= _blP[1].trim() %></span><% } %></h2>
+      <p><%= (siteSettings||{}).blog_subtext||'Expert tips on GST, company registration, compliance, and more.' %></p>
+    </div>
+    <% if(locals.blogs && blogs.length){ %>
+    <div class="grid-3">
+      <% blogs.forEach(function(post,i){ %>
+      <div class="blog-card" data-aos="fade-up" data-aos-delay="<%= (i%3)*80 %>">
+        <div class="blog-thumb" style="background:var(--blue-bg)">
+          <% if(post.image){ %>
+            <img src="<%= post.image %>" alt="<%= post.title %>" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block"/>
+          <% } else { %>
+            <% const icons = ['fas fa-building','fas fa-file-invoice','fas fa-shield-halved','fas fa-trademark','fas fa-calculator','fas fa-gavel']; %>
+            <i class="<%= icons[i%icons.length] %>" style="color:var(--blue)"></i>
+          <% } %>
+        </div>
+        <div class="blog-body">
+          <span class="blog-tag"><%= post.category_tag %></span>
+          <h3><%= post.title %></h3>
+          <p><%= post.excerpt.substring(0,120) %>…</p>
+          <div class="blog-meta mb-16">
+            <i class="fas fa-user"></i> <%= post.author %> &nbsp;·&nbsp;
+            <i class="fas fa-calendar"></i>
+            <%= new Date(post.published_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) %>
+          </div>
+          <a href="/blog/<%= post.slug %>" class="blog-link">Read More <i class="fas fa-arrow-right"></i></a>
+        </div>
+      </div>
+      <% }); %>
+    </div>
+    <% } else { %>
+    <div style="text-align:center;padding:80px 20px;color:var(--text-muted)">
+      <i class="fas fa-newspaper" style="font-size:48px;opacity:.3;margin-bottom:16px;display:block"></i>
+      <h3>Blog posts coming soon!</h3>
+      <p>We are preparing expert articles on GST, company registration, and compliance. Check back soon.</p>
+    </div>
+    <% } %>
+    <div class="text-center mt-32" data-aos="fade-up">
+      <a href="<%= (siteSettings||{}).blog_btn_link||'/blog' %>" class="btn btn-blue"><%= (siteSettings||{}).blog_btn_text||'View All Articles' %> <i class="fas fa-arrow-right"></i></a>
+    </div>
+  </div>
+</section>
+<% if(locals.trustLogos && trustLogos.length){ %>
+<div style="background:#fff;border-bottom:1px solid var(--border);padding:24px 0">
+  <div class="container">
+    <p style="font-size:11px;color:var(--text-light);text-align:center;margin-bottom:16px;text-transform:uppercase;letter-spacing:1.2px;font-weight:600">Trusted by Leading Businesses</p>
+    <div style="display:flex;flex-wrap:wrap;gap:20px;justify-content:center;align-items:center">
+      <% trustLogos.forEach(function(logo){ %>
+      <% if(logo.image){ %>
+      <img src="<%= logo.image %>" alt="<%= logo.name %>" style="height:32px;object-fit:contain;filter:grayscale(100%);opacity:.55;transition:.3s" onmouseover="this.style.filter='none';this.style.opacity='1'" onmouseout="this.style.filter='grayscale(100%)';this.style.opacity='.55'"/>
+      <% } else { %>
+      <span style="font-size:13px;font-weight:700;color:var(--text-muted);padding:6px 14px;border:1px solid var(--border);border-radius:6px"><%= logo.name %></span>
+      <% } %>
+      <% }); %>
+    </div>
+  </div>
+</div>
+<% } %>
+
+<%- include('partials/footer') %>

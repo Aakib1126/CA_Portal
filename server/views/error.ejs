@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title><%= code %> – MFiling</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Poppins',sans-serif;background:#f8faff;color:#1e293b;min-height:100vh;display:flex;flex-direction:column}
+    a{text-decoration:none;color:inherit}
+    /* Navbar */
+    .err-nav{background:#fff;border-bottom:1px solid #e2e8f0;padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+    .err-logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:#1e293b}
+    .err-logo-icon{width:38px;height:38px;border-radius:8px;background:#1a3c8f;display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;font-weight:800}
+    .err-logo span{color:#f97316}
+    .err-nav-link{color:#475569;font-size:14px;font-weight:500;padding:8px 14px;border-radius:8px;transition:.2s}
+    .err-nav-link:hover{background:#eef2ff;color:#1a3c8f}
+    /* Main */
+    .err-main{flex:1;display:flex;align-items:center;justify-content:center;padding:60px 20px}
+    .err-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:48px 40px;text-align:center;max-width:520px;width:100%;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+    .err-code{font-size:88px;font-weight:800;color:#1a3c8f;line-height:1;margin-bottom:8px;letter-spacing:-3px}
+    .err-title{font-size:1.6rem;font-weight:700;margin-bottom:12px}
+    .err-msg{color:#64748b;font-size:15px;line-height:1.6;margin-bottom:32px}
+    .err-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+    .err-btn{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;transition:.2s;border:none;font-family:'Poppins',sans-serif}
+    .err-btn-primary{background:#1a3c8f;color:#fff;box-shadow:0 4px 16px rgba(26,60,143,.25)}
+    .err-btn-primary:hover{background:#122b6b;transform:translateY(-1px)}
+    .err-btn-outline{background:transparent;color:#1a3c8f;border:2px solid #1a3c8f}
+    .err-btn-outline:hover{background:#1a3c8f;color:#fff}
+    .err-divider{width:60px;height:4px;background:#f97316;border-radius:99px;margin:0 auto 24px}
+    /* Footer */
+    .err-footer{background:#fff;border-top:1px solid #e2e8f0;padding:16px 24px;text-align:center;font-size:13px;color:#94a3b8}
+    .err-footer a{color:#1a3c8f;font-weight:500}
+    @media(max-width:480px){
+      .err-card{padding:32px 20px}
+      .err-code{font-size:64px}
+      .err-title{font-size:1.3rem}
+    }
+  </style>
+</head>
+<body>
+
+<nav class="err-nav">
+  <a href="/" class="err-logo">
+    <div class="err-logo-icon">M</div>
+    M<span>Filing</span>
+  </a>
+  <a href="/" class="err-nav-link"><i class="fas fa-arrow-left" style="font-size:12px;margin-right:4px"></i> Back to Home</a>
+</nav>
+
+<main class="err-main">
+  <div class="err-card">
+
+    <div class="err-code"><%= code %></div>
+    <div class="err-divider"></div>
+
+    <h1 class="err-title">
+      <% if(code === 404){ %>Page Not Found
+      <% } else if(code === 403){ %>Access Denied
+      <% } else { %>Something Went Wrong<% } %>
+    </h1>
+
+    <p class="err-msg">
+      <% if(code === 404){ %>
+        The page you're looking for doesn't exist or has been moved. Please check the URL and try again.
+      <% } else if(code === 403){ %>
+        You don't have permission to access this page. Please login and try again.
+      <% } else { %>
+        <%= typeof message !== 'undefined' && message ? message : 'An unexpected error occurred. Please try again shortly.' %>
+      <% } %>
+    </p>
+
+    <div class="err-btns">
+      <a href="/" class="err-btn err-btn-primary">
+        <i class="fas fa-home"></i> Back to Home
+      </a>
+      <a href="javascript:history.back()" class="err-btn err-btn-outline">
+        <i class="fas fa-arrow-left"></i> Go Back
+      </a>
+    </div>
+
+  </div>
+</main>
+
+<footer class="err-footer">
+  &copy; <%= new Date().getFullYear() %> MFiling &nbsp;·&nbsp;
+  <a href="/contact">Contact Support</a> &nbsp;·&nbsp;
+  <a href="/services">Services</a>
+</footer>
+
+</body>
+</html>

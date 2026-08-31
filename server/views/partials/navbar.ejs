@@ -1,0 +1,566 @@
+<!-- ── Topbar ───────────────────────────────────────── -->
+<% var _ss = locals.siteSettings || {}; %>
+<%
+  const siteName = _ss.site_name || 'CA OFFICE AUTOMATION';
+  const words = siteName.split(' ');
+  const firstWord = words[0];
+  const restWords = words.slice(1).join(' ');
+%>
+<!-- <div class="topbar">
+  <div class="container">
+    <div class="topbar-left">
+      <span><i class="fas fa-phone"></i><a href="tel:<%= (_ss.phone||'+918952006555').replace(/\s/g,'') %>"><%= _ss.phone || '+91 89520 06555' %></a></span>
+      <span><i class="fas fa-envelope"></i><a href="mailto:<%= _ss.email || 'info@mfiling.com' %>"><%= _ss.email || 'info@mfiling.com' %></a></span>
+    </div>
+    <div class="topbar-right">
+      <span><i class="fas fa-clock"></i> <%= _ss.working_hours || 'Mon–Sat: 9 AM – 7 PM' %></span>
+      <% if(_ss.facebook_url){ %><a href="<%= _ss.facebook_url %>" target="_blank" rel="noopener"><i class="fab fa-facebook-f"></i></a><% } %>
+      <% if(_ss.linkedin_url){ %><a href="<%= _ss.linkedin_url %>" target="_blank" rel="noopener"><i class="fab fa-linkedin-in"></i></a><% } %>
+      <% if(_ss.youtube_url){ %><a href="<%= _ss.youtube_url %>"  target="_blank" rel="noopener"><i class="fab fa-youtube"></i></a><% } %>
+      <% if(_ss.twitter_url){ %><a href="<%= _ss.twitter_url %>"  target="_blank" rel="noopener"><i class="fab fa-x-twitter"></i></a><% } %>
+    </div>
+  </div>
+</div> -->
+
+<!-- ── Navbar ────────────────────────────────────────── -->
+<nav class="navbar" id="main-navbar">
+  <div class="container">
+    <a href="/" class="nav-logo">
+      <% if (_ss.header_logo) { %>
+      <img src="<%= _ss.header_logo %>" alt="<%= _ss.site_name || 'CA OFFICE AUTOMATION' %>" style="height:44px;width:auto;max-width:180px;object-fit:contain;display:block">
+      <% } else { %>
+      <div class="logo-icon">CA</div>
+      <span class="logo-text"><%= _ss.site_name || 'CA OFFICE AUTOMATION' %></span>
+      <% } %>
+    </a>
+
+    <div class="nav-links" id="nav-links">
+      <% (locals.nav || []).forEach(function(cat, ci){ %>
+      <%
+        /* Active: on service detail page, match by category_id; else never mark all active */
+        var isActive = locals.svc && String(locals.svc.category_id) === String(cat.id);
+      %>
+      <div class="has-dropdown mega-parent" data-index="<%= ci %>">
+        <a href="/services#<%= cat.slug %>" class="nav-cat-link <%= isActive ? 'active' : '' %>">
+          <%= cat.name %> <i class="fas" style="font-size:6px;margin-left:2px;opacity:.55;transition:transform .2s"></i>
+        </a>
+
+        <div class="mega-menu" id="mega-<%= ci %>">
+          <div class="mega-inner">
+            <%
+              var hasSubs          = cat.subcats && cat.subcats.some(function(s){ return s.services && s.services.length; });
+              var hasUncategorised = cat.services && cat.services.length;
+            %>
+            <% if(hasSubs || hasUncategorised){ %>
+            <div class="mega-columns">
+
+              <% (cat.subcats||[]).forEach(function(sub){ %>
+              <% if(sub.services && sub.services.length){ %>
+              <div class="mega-col">
+                <div class="mega-col-heading"><%= sub.name %></div>
+                <% sub.services.forEach(function(svc){ %>
+                <a href="/services/<%= svc.slug %>" class="mega-service-link">
+                  <i class="fas fa-angle-right"></i> <%= svc.name %>
+                </a>
+                <% }); %>
+              </div>
+              <% } %>
+              <% }); %>
+
+              <% if(hasUncategorised){ %>
+              <div class="mega-col">
+                <div class="mega-col-heading">Other Services</div>
+                <% cat.services.forEach(function(svc){ %>
+                <a href="/services/<%= svc.slug %>" class="mega-service-link">
+                  <i class="fas fa-angle-right"></i> <%= svc.name %>
+                </a>
+                <% }); %>
+              </div>
+              <% } %>
+
+            </div>
+            <% } else { %>
+            <div style="padding:12px 4px;color:#94a3b8;font-size:13px">No services yet</div>
+            <% } %>
+
+            <div class="mega-footer-link">
+              <a href="/services#<%= cat.slug %>">View all <strong><%= cat.name %></strong> services <i class="fas fa-arrow-right"></i></a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <% }); %>
+    </div>
+
+    <div class="nav-actions">
+      <!-- Currency switcher -->
+      <div class="nav-currency-wrap">
+        <select class="currency-select nav-currency-select" onchange="CurrencyManager.set(this.value)" title="Select Currency">
+          <option value="INR">₹ INR</option>
+          <option value="USD">$ USD</option>
+          <option value="EUR">€ EUR</option>
+        </select>
+      </div>
+
+      <a href="/consult" class="btn btn-outline btn-sm nav-expert-btn" title="Contact Us"><span class="nav-expert-label"> Contact Us</span></a>
+
+      <!-- Cart icon -->
+      <a href="/cart" id="nav-cart-btn" style="position:relative;display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:8px;border:1px solid var(--border);color:var(--text-muted);text-decoration:none;transition:.2s" onmouseover="this.style.borderColor='var(--blue)';this.style.color='var(--blue)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text-muted)'">
+        <i class="fas fa-cart-shopping" style="font-size:15px"></i>
+        <span id="cart-count-badge" style="display:none;position:absolute;top:-6px;right:-6px;background:var(--orange);color:#fff;font-size:10px;font-weight:700;min-width:18px;height:18px;border-radius:99px;align-items:center;justify-content:center">0</span>
+      </a>
+
+      <!-- Client auth -->
+      <% if (locals.authUser) { %>
+        <div class="nav-profile-wrap" id="nav-profile-wrap">
+          <button class="nav-profile-btn" id="nav-profile-btn" aria-label="Profile menu">
+            <div class="nav-avatar"><%= (locals.authUser.name||'U')[0].toUpperCase() %></div>
+            <span class="nav-profile-name"><%= locals.authUser.name.split(' ')[0] %></span>
+            <i class="fas fa-chevron-down nav-profile-arrow"></i>
+          </button>
+          <div class="nav-profile-dropdown" id="nav-profile-dropdown">
+            <div class="nav-dropdown-header">
+              <div class="nav-dropdown-avatar"><%= (locals.authUser.name||'U')[0].toUpperCase() %></div>
+              <div>
+                <div style="font-weight:700;font-size:14px;color:var(--text-dark)"><%= locals.authUser.name %></div>
+                <div style="font-size:12px;color:var(--text-muted)"><%= locals.authUser.email %></div>
+              </div>
+            </div>
+            <div class="nav-dropdown-divider"></div>
+            <a href="/my-services" class="nav-dropdown-item"><i class="fas fa-briefcase"></i> My Services</a>
+            <a href="/edit-profile" class="nav-dropdown-item"><i class="fas fa-user-edit"></i> Edit Profile</a>
+            <div class="nav-dropdown-divider"></div>
+            <a href="/logout" class="nav-dropdown-item nav-dropdown-danger"><i class="fas fa-sign-out-alt"></i> Logout</a>
+          </div>
+        </div>
+      <% } else { %>
+        <a href="/login" class="btn btn-primary btn-sm">Login</a>
+      <% } %>
+    </div>
+
+    <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- ── Mobile Sidebar Overlay ────────────────────── -->
+<div class="mob-overlay" id="mob-overlay"></div>
+<aside class="mob-sidebar" id="mob-sidebar" aria-hidden="true">
+  <div class="mob-sidebar-header">
+    <a href="/" class="nav-logo">
+      <div class="logo-icon">M</div>
+      <span class="logo-text">M<span>Filing</span></span>
+    </a>
+    <button class="mob-close" id="mob-close" aria-label="Close menu">
+      <i class="fas fa-times"></i>
+    </button>
+  </div>
+
+  <div class="mob-sidebar-body">
+    <a href="/" class="mob-link">Home</a>
+    <a href="/cart" class="mob-link" id="mob-cart-link">
+      <i class="fas fa-cart-shopping" style="width:18px;color:var(--blue)"></i> Cart
+      <span id="mob-cart-badge" style="display:none;margin-left:6px;background:var(--orange);color:#fff;font-size:10px;font-weight:700;min-width:18px;height:18px;border-radius:99px;align-items:center;justify-content:center;padding:0 4px"></span>
+    </a>
+
+    <!-- Currency switcher (mobile) -->
+    <div style="padding:10px 20px;border-bottom:1px solid var(--border);background:#f8fafc">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#64748b;margin-bottom:6px">Currency</div>
+      <select class="currency-select" onchange="CurrencyManager.set(this.value)" style="width:100%;height:38px;border:1px solid var(--border);border-radius:8px;padding:0 12px;font-size:14px;font-weight:600;color:var(--text-dark);background:#fff;cursor:pointer">
+        <option value="INR">₹ INR — Indian Rupee</option>
+        <option value="USD">$ USD — US Dollar</option>
+        <option value="EUR">€ EUR — Euro</option>
+      </select>
+    </div>
+
+    <!-- Categories with accordion -->
+    <% (locals.nav || []).forEach(function(cat, ci){ %>
+    <div class="mob-accordion">
+      <button class="mob-accordion-btn" onclick="toggleMobAcc(this)">
+        <span><%= cat.name %></span>
+        <i class="fas fa-chevron-down mob-acc-icon"></i>
+      </button>
+      <div class="mob-accordion-body">
+        <a href="/services#<%= cat.slug %>" class="mob-sub-link" style="font-weight:600;color:var(--blue)">
+          <i class="fas fa-th-large" style="font-size:10px"></i> All <%= cat.name %>
+        </a>
+        <% (cat.subcats||[]).forEach(function(sub){ %>
+        <% if(sub.services && sub.services.length){ %>
+        <div class="mob-sub-heading"><%= sub.name %></div>
+        <% sub.services.forEach(function(svc){ %>
+        <a href="/services/<%= svc.slug %>" class="mob-sub-link">
+          <i class="fas fa-angle-right" style="font-size:10px"></i> <%= svc.name %>
+        </a>
+        <% }); %>
+        <% } %>
+        <% }); %>
+        <% (cat.services||[]).forEach(function(svc){ %>
+        <a href="/services/<%= svc.slug %>" class="mob-sub-link">
+          <i class="fas fa-angle-right" style="font-size:10px"></i> <%= svc.name %>
+        </a>
+        <% }); %>
+      </div>
+    </div>
+    <% }); %>
+
+    <!-- Client auth links -->
+    <% if (locals.authUser) { %>
+    <div style="border-top:1px solid var(--border);margin-top:4px;padding-top:4px">
+      <a href="/my-services" class="mob-link"><i class="fas fa-briefcase" style="width:18px;color:var(--blue)"></i> My Services</a>
+      <a href="/edit-profile" class="mob-link"><i class="fas fa-user-edit" style="width:18px;color:var(--blue)"></i> Edit Profile</a>
+      <a href="/logout" class="mob-link" style="color:#ef4444"><i class="fas fa-sign-out-alt" style="width:18px"></i> Logout</a>
+    </div>
+    <% } else { %>
+    <div style="border-top:1px solid var(--border);margin-top:4px;padding-top:4px">
+      <a href="/login" class="mob-link"><i class="fas fa-sign-in-alt" style="width:18px;color:var(--blue)"></i> Login</a>
+      <a href="/signup" class="mob-link"><i class="fas fa-user-plus" style="width:18px;color:var(--blue)"></i> Create Account</a>
+    </div>
+    <% } %>
+
+  </div>
+
+  <div class="mob-sidebar-footer">
+    <a href="/consult" class="btn btn-outline btn-full" style="margin-bottom:10px">Talk to Expert</a>
+    <a href="/contact" class="btn btn-primary btn-full">Get Started</a>
+  </div>
+</aside>
+
+<style>
+/* ══ MEGA MENU ══════════════════════════════════════════════ */
+.mega-parent { position: relative; }
+
+.mega-menu {
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 68px;          /* navbar height — updated by JS after scroll */
+  background: #fff;
+  border-top: 3px solid var(--blue);
+  border-bottom: 1px solid #e2e8f0;
+  box-shadow: 0 16px 48px rgba(0,0,0,.13);
+  z-index: 990;
+  animation: dropIn .18s ease;
+}
+.mega-menu.open { display: block; }
+
+.mega-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 20px 16px;
+}
+.mega-columns { display: flex; gap: 0; flex-wrap: wrap; }
+.mega-col { flex: 1 1 180px; min-width: 150px; max-width: 220px; padding: 0 16px 12px 0;  }
+.mega-col:last-child { border-right: none; }
+.mega-col-heading { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--blue); margin-bottom: 10px; padding-bottom: 6px; border-bottom: 2px solid var(--orange); display: inline-block; }
+.mega-service-link { display: flex; align-items: center; gap: 7px; padding: 5px 0; font-size: 13px; color: #475569; text-decoration: none; transition: .15s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mega-service-link:hover { color: var(--blue); padding-left: 4px; }
+.mega-service-link i { color: var(--orange); font-size: 9px; flex-shrink: 0; }
+.mega-footer-link { border-top: 1px solid #e2e8f0; margin-top: 14px; padding-top: 10px; }
+.mega-footer-link a { font-size: 13px; color: var(--blue); font-weight: 600; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+.mega-footer-link a:hover { color: var(--orange); }
+.nav-cat-link.active { color: var(--blue); font-weight: 600; }
+
+@keyframes dropIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ══ MOBILE SIDEBAR ═════════════════════════════════════════ */
+.mob-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.45);
+  z-index: 1100;
+  backdrop-filter: blur(2px);
+}
+.mob-overlay.open { display: block; }
+
+.mob-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 300px;
+  max-width: 85vw;
+  background: #fff;
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(-100%);
+  transition: transform .28s cubic-bezier(.4,0,.2,1);
+  box-shadow: 4px 0 32px rgba(0,0,0,.18);
+}
+.mob-sidebar.open {
+  transform: translateX(0);
+}
+
+.mob-sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.mob-close {
+  width: 36px; height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-muted);
+  font-size: 16px;
+  transition: .2s;
+}
+.mob-close:hover { background: #f1f5f9; color: var(--text-dark); }
+
+.mob-sidebar-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 0;
+}
+.mob-link {
+  display: block;
+  padding: 11px 20px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-dark);
+  text-decoration: none;
+  border-bottom: 1px solid #f8fafc;
+  transition: .15s;
+}
+.mob-link:hover { background: var(--bg-light); color: var(--blue); }
+
+.mob-accordion { border-bottom: 1px solid #f1f5f9; }
+.mob-accordion-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 20px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-dark);
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  transition: .15s;
+}
+.mob-accordion-btn:hover { background: var(--bg-light); color: var(--blue); }
+.mob-acc-icon { font-size: 10px; color: var(--text-muted); transition: transform .25s; flex-shrink: 0; }
+.mob-accordion-btn.open .mob-acc-icon { transform: rotate(180deg); }
+
+.mob-accordion-body {
+  display: none;
+  padding: 4px 0 8px 0;
+  background: #f8fafc;
+}
+.mob-accordion-body.open { display: block; }
+
+.mob-sub-heading {
+  padding: 8px 24px 4px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--orange);
+}
+.mob-sub-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 24px;
+  font-size: 13px;
+  color: var(--text-med);
+  text-decoration: none;
+  transition: .15s;
+}
+.mob-sub-link:hover { color: var(--blue); padding-left: 28px; }
+
+.mob-sidebar-footer {
+  padding: 16px 18px;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+/* ══ CLIENT PROFILE DROPDOWN ════════════════════════════════ */
+.nav-profile-wrap { position: relative; }
+.nav-profile-btn {
+  display: flex; align-items: center; gap: 8px;
+  background: none; border: 1px solid var(--border);
+  border-radius: 99px; padding: 4px 12px 4px 4px;
+  cursor: pointer; transition: .2s; font-family: inherit;
+}
+.nav-profile-btn:hover { border-color: var(--blue); background: var(--blue-bg); }
+.nav-avatar {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--blue); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; flex-shrink: 0;
+}
+.nav-profile-name { font-size: 13px; font-weight: 600; color: var(--text-dark); max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-profile-arrow { font-size: 9px; color: var(--text-muted); transition: transform .2s; }
+.nav-profile-wrap.open .nav-profile-arrow { transform: rotate(180deg); }
+
+.nav-profile-dropdown {
+  display: none;
+  position: absolute; top: calc(100% + 10px); right: 0;
+  min-width: 220px; background: #fff;
+  border: 1px solid var(--border); border-radius: 14px;
+  box-shadow: 0 12px 40px rgba(0,0,0,.12);
+  z-index: 1050; overflow: hidden;
+  animation: dropIn .15s ease;
+}
+.nav-profile-wrap.open .nav-profile-dropdown { display: block; }
+.nav-dropdown-header { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
+.nav-dropdown-avatar {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: var(--blue); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 700; flex-shrink: 0;
+}
+.nav-dropdown-divider { height: 1px; background: var(--border); margin: 2px 0; }
+.nav-dropdown-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 16px; font-size: 13.5px; font-weight: 500;
+  color: var(--text-dark); text-decoration: none; transition: .15s;
+}
+.nav-dropdown-item i { width: 16px; color: var(--blue); font-size: 13px; }
+.nav-dropdown-item:hover { background: var(--bg-light); color: var(--blue); }
+.nav-dropdown-danger { color: #ef4444 !important; }
+.nav-dropdown-danger i { color: #ef4444 !important; }
+.nav-dropdown-danger:hover { background: #fef2f2 !important; }
+
+@media (max-width: 768px) {
+  .nav-profile-name { display: none; }
+  .nav-expert-btn, .nav-started-btn { display: none; }
+}
+</style>
+
+<script>
+(function () {
+  /* ── Mega menu ─────────────────────────────────── */
+  var navbar   = document.getElementById('main-navbar');
+  var parents  = document.querySelectorAll('.mega-parent');
+  var openMenu = null;
+  var closeTimer = null;
+
+  function getNavBottom() {
+    return navbar ? navbar.getBoundingClientRect().bottom : 68;
+  }
+
+  function showMenu(parent) {
+    if (openMenu && openMenu !== parent) hideMenu(openMenu, true);
+    clearTimeout(closeTimer);
+    var menu = parent.querySelector('.mega-menu');
+    if (!menu) return;
+    menu.style.top = getNavBottom() + 'px';
+    menu.classList.add('open');
+    var arrow = parent.querySelector('.fa-chevron-down');
+    if (arrow) arrow.style.transform = 'rotate(180deg)';
+    openMenu = parent;
+  }
+
+  function hideMenu(parent, immediate) {
+    var menu = parent ? parent.querySelector('.mega-menu') : null;
+    if (!menu) return;
+    var arrow = parent.querySelector('.fa-chevron-down');
+    if (immediate) {
+      menu.classList.remove('open');
+      if (arrow) arrow.style.transform = '';
+      if (openMenu === parent) openMenu = null;
+    } else {
+      closeTimer = setTimeout(function () {
+        menu.classList.remove('open');
+        if (arrow) arrow.style.transform = '';
+        if (openMenu === parent) openMenu = null;
+      }, 120);
+    }
+  }
+
+  parents.forEach(function (p) {
+    p.addEventListener('mouseenter', function () { showMenu(p); });
+    p.addEventListener('mouseleave', function () { hideMenu(p, false); });
+    var menu = p.querySelector('.mega-menu');
+    if (menu) {
+      menu.addEventListener('mouseenter', function () { clearTimeout(closeTimer); });
+      menu.addEventListener('mouseleave', function () { hideMenu(p, false); });
+    }
+  });
+
+  /* Close on outside click */
+  document.addEventListener('click', function (e) {
+    if (openMenu && !openMenu.contains(e.target)) hideMenu(openMenu, true);
+  });
+
+  /* ── Mobile sidebar ────────────────────────────── */
+  var hamburger = document.getElementById('hamburger');
+  var sidebar   = document.getElementById('mob-sidebar');
+  var overlay   = document.getElementById('mob-overlay');
+  var mobClose  = document.getElementById('mob-close');
+
+  function openSidebar() {
+    sidebar.classList.add('open');
+    overlay.classList.add('open');
+    hamburger.classList.add('open');
+    hamburger.setAttribute('aria-expanded', 'true');
+    sidebar.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeSidebar() {
+    sidebar.classList.remove('open');
+    overlay.classList.remove('open');
+    hamburger.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
+    sidebar.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  if (hamburger) hamburger.addEventListener('click', function () {
+    sidebar.classList.contains('open') ? closeSidebar() : openSidebar();
+  });
+  if (mobClose)  mobClose.addEventListener('click', closeSidebar);
+  if (overlay)   overlay.addEventListener('click', closeSidebar);
+
+  /* Swipe left to close */
+  var touchStartX = 0;
+  if (sidebar) {
+    sidebar.addEventListener('touchstart', function (e) { touchStartX = e.touches[0].clientX; }, { passive: true });
+    sidebar.addEventListener('touchend',   function (e) {
+      if (touchStartX - e.changedTouches[0].clientX > 60) closeSidebar();
+    }, { passive: true });
+  }
+})();
+
+/* ── Profile dropdown toggle ── */
+var profileWrap = document.getElementById('nav-profile-wrap');
+var profileBtn  = document.getElementById('nav-profile-btn');
+if (profileBtn) {
+  profileBtn.addEventListener('click', function(e) {
+    e.stopPropagation();
+    profileWrap.classList.toggle('open');
+  });
+  document.addEventListener('click', function(e) {
+    if (profileWrap && !profileWrap.contains(e.target)) profileWrap.classList.remove('open');
+  });
+}
+
+function toggleMobAcc(btn) {
+  var body = btn.nextElementSibling;
+  var isOpen = btn.classList.contains('open');
+  /* close all others */
+  document.querySelectorAll('.mob-accordion-btn.open').forEach(function (b) {
+    b.classList.remove('open');
+    b.nextElementSibling.classList.remove('open');
+  });
+  if (!isOpen) {
+    btn.classList.add('open');
+    body.classList.add('open');
+  }
+}
+</script>

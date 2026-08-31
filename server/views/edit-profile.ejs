@@ -1,0 +1,96 @@
+<%- include('partials/header', { title }) %>
+<%- include('partials/navbar') %>
+
+<div class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="/">Home</a><i class="fas fa-chevron-right"></i><a href="/my-services">My Services</a><i class="fas fa-chevron-right"></i> Edit Profile</div>
+    <h1>Edit Profile</h1>
+    <p>Update your personal details and address.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container" style="max-width:700px">
+
+    <% if (success) { %>
+    <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:14px 18px;margin-bottom:22px;display:flex;align-items:center;gap:10px;color:#166534;font-size:14px">
+      <i class="fas fa-circle-check"></i> <%= success %>
+    </div>
+    <% } %>
+    <% if (error) { %>
+    <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:14px 18px;margin-bottom:22px;display:flex;align-items:center;gap:10px;color:#dc2626;font-size:14px">
+      <i class="fas fa-circle-exclamation"></i> <%= error %>
+    </div>
+    <% } %>
+
+    <form method="POST" action="/edit-profile">
+
+      <div class="info-card" style="margin-bottom:20px">
+        <h3 style="font-size:1rem;font-weight:700;margin-bottom:18px;display:flex;align-items:center;gap:8px">
+          <i class="fas fa-user" style="color:var(--blue)"></i> Personal Information
+        </h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div>
+            <label class="ep-label">Full Name <span style="color:#ef4444">*</span></label>
+            <input type="text" name="name" required class="ep-input" value="<%= profile.name || '' %>"/>
+          </div>
+          <div>
+            <label class="ep-label">Email <span style="color:#ef4444">*</span></label>
+            <input type="email" name="email" required class="ep-input" value="<%= profile.email || '' %>"/>
+          </div>
+          <div>
+            <label class="ep-label">Mobile Number</label>
+            <input type="tel" name="phone" class="ep-input" value="<%= profile.phone || '' %>" placeholder="+91 98765 43210"/>
+          </div>
+          <div>
+            <label class="ep-label">GST Number <span style="color:var(--text-muted);font-weight:400">(Optional)</span></label>
+            <input type="text" name="gst_number" class="ep-input" value="<%= profile.gst_number || '' %>" placeholder="22AAAAA0000A1Z5"/>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-card" style="margin-bottom:24px">
+        <h3 style="font-size:1rem;font-weight:700;margin-bottom:18px;display:flex;align-items:center;gap:8px">
+          <i class="fas fa-map-marker-alt" style="color:var(--blue)"></i> Address
+        </h3>
+        <div style="margin-bottom:14px">
+          <label class="ep-label">Full Address</label>
+          <textarea name="address" rows="2" class="ep-input" style="resize:vertical" placeholder="House No, Street, Area"><%= profile.address || '' %></textarea>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+          <div>
+            <label class="ep-label">City</label>
+            <input type="text" name="city" class="ep-input" value="<%= profile.city || '' %>" placeholder="New Delhi"/>
+          </div>
+          <div>
+            <label class="ep-label">State</label>
+            <input type="text" name="state" class="ep-input" value="<%= profile.state || '' %>" placeholder="Delhi"/>
+          </div>
+          <div>
+            <label class="ep-label">Pincode</label>
+            <input type="text" name="pincode" class="ep-input" value="<%= profile.pincode || '' %>" placeholder="110001" maxlength="6"/>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:12px">
+        <button type="submit" class="btn btn-primary" style="padding:11px 28px;font-size:15px">
+          <i class="fas fa-save"></i> Save Changes
+        </button>
+        <a href="/my-services" class="btn btn-outline" style="padding:11px 24px;font-size:15px">Cancel</a>
+      </div>
+
+    </form>
+  </div>
+</section>
+
+<style>
+.ep-label { display:block; font-size:13px; font-weight:600; color:var(--text-dark); margin-bottom:5px; }
+.ep-input { width:100%; padding:9px 13px; border:1.5px solid var(--border); border-radius:8px; font-size:14px; font-family:inherit; outline:none; transition:.2s; box-sizing:border-box; background:#fff; }
+.ep-input:focus { border-color:var(--blue); }
+@media(max-width:600px){
+  .info-card div[style*="grid-template-columns:1fr 1fr"] { grid-template-columns:1fr !important; }
+}
+</style>
+
+<%- include('partials/footer') %>

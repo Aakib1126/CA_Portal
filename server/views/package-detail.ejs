@@ -1,0 +1,440 @@
+<%- include('partials/header', { title }) %>
+<%- include('partials/navbar') %>
+
+<!-- Page Hero -->
+<div class="page-hero">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="/">Home</a><i class="fas fa-chevron-right"></i>
+      <a href="/packages">Packages</a><i class="fas fa-chevron-right"></i>
+      <%= pkg.name %>
+    </div>
+    <div style="display:flex;align-items:center;gap:16px;margin-top:10px">
+      <div style="width:56px;height:56px;background:rgba(255,255,255,.15);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+        <% if(pkg.image){ %>
+        <img src="<%= pkg.image %>" alt="<%= pkg.name %>" style="width:100%;height:100%;object-fit:cover;border-radius:10px"/>
+        <% } else { %>
+        <i class="fas fa-box" style="color:#fff;font-size:24px"></i>
+        <% } %>
+      </div>
+      <div>
+        <% if(pkg.is_featured){ %><span style="background:#f97316;color:#fff;font-size:10px;font-weight:700;padding:2px 10px;border-radius:99px;display:inline-block;margin-bottom:6px">Most Popular</span><% } %>
+        <h1 style="font-size:1.9rem"><%= pkg.name %></h1>
+        <p style="margin:4px 0 0;opacity:.85"><%= pkg.short_desc||'' %></p>
+          <% if (pkg.avg_rating && pkg.avg_rating > 0) { %>
+          <% var _heroR = Math.round(pkg.avg_rating); %>
+          <div style="margin-top:8px;display:flex;align-items:center;gap:3px">
+            <% for(var si=1;si<=5;si++){ %><i class="fas fa-star hero-star-<%= si<=_heroR ? 'on' : 'off' %>"></i><% } %>
+            <span style="font-size:12px;color:rgba(255,255,255,.75);margin-left:4px"><%= Number(pkg.avg_rating).toFixed(1) %> / 5</span>
+          </div>
+          <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div class="pkg-layout">
+
+      <!-- ── Left column ── -->
+      <div class="pkg-left">
+        <% if(pkg.description){ %>
+        <div class="info-card pkg-mb" data-aos="fade-up">
+          <h3 class="pkg-section-heading"><i class="fas fa-info-circle"></i>About This Package</h3>
+          <p style="font-size:15px;line-height:1.8;color:var(--text-med)"><%- pkg.description %></p>
+        </div>
+        <% } %>
+
+        <!-- Included Services -->
+        <div class="info-card pkg-mb" data-aos="fade-up">
+          <h3 class="pkg-section-heading"><i class="fas fa-cubes"></i>Included Services (<%= services.length %>)</h3>
+          <% if(services.length){ %>
+          <div class="pkg-svc-list">
+            <% services.forEach(function(svc){ %>
+            <a href="/services/<%= svc.slug %>" class="pkg-svc-item">
+              <div class="pkg-svc-icon">
+                <% if(svc.image){ %>
+                <img src="<%= svc.image %>" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:8px"/>
+                <% } else { %>
+                <i class="<%= svc.icon||'fas fa-file-alt' %>" style="color:var(--blue);font-size:17px"></i>
+                <% } %>
+              </div>
+              <div class="pkg-svc-body">
+                <div class="pkg-svc-name"><%= svc.name %></div>
+                <div class="pkg-svc-desc"><%= svc.short_desc||'' %></div>
+              </div>
+              <div class="pkg-svc-price">
+                <div style="font-size:13px;font-weight:700;color:var(--blue)"><span data-price-inr="<%= svc.price %>" data-price-usd="<%= svc.price_usd||'' %>" data-price-eur="<%= svc.price_eur||'' %>">₹<%= Number(svc.price).toLocaleString('en-IN') %></span></div>
+                <div style="font-size:10px;color:var(--text-muted)">onwards</div>
+              </div>
+              <i class="fas fa-chevron-right pkg-svc-arrow"></i>
+            </a>
+            <% }); %>
+          </div>
+          <% } else { %>
+          <p style="color:var(--text-muted);margin-top:12px">Services will be listed here.</p>
+          <% } %>
+        </div>
+
+        <% if(related.length){ %>
+        <div data-aos="fade-up">
+          <h3 style="font-size:1.05rem;margin-bottom:16px;color:var(--text-dark)">Related Packages</h3>
+          <div class="pkg-related-grid">
+            <% related.forEach(function(r){ %>
+            <a href="/packages/<%= r.slug %>" class="pkg-related-card">
+              <div style="font-weight:600;font-size:13px;margin-bottom:4px;color:var(--text-dark)"><%= r.name %></div>
+              <div style="font-size:12px;color:var(--text-muted)"><%= r.service_count %> services</div>
+              <div style="font-size:14px;font-weight:700;color:var(--blue);margin-top:8px">₹<%= Number(r.price).toLocaleString('en-IN') %></div>
+            </a>
+            <% }); %>
+          </div>
+        </div>
+        <% } %>
+      </div>
+
+      <!-- ── Right: Sticky CTA ── -->
+      <div class="pkg-right" data-aos="fade-left">
+        <div class="info-card pkg-cta-card">
+
+          <!-- State selector -->
+          <div class="pkg-cta-section">
+            <label class="pkg-label"><i class="fas fa-map-marker-alt" style="color:var(--blue)"></i> Select Your State</label>
+            <select id="state-select" onchange="onStateChange(this.value)" class="pkg-state-select">
+              <option value="">Detecting your location…</option>
+              <% ['Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Goa','Gujarat',
+                  'Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh',
+                  'Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab',
+                  'Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh',
+                  'Uttarakhand','West Bengal','Delhi','Jammu and Kashmir','Ladakh',
+                  'Chandigarh','Puducherry'].forEach(function(s){ %>
+              <option value="<%= s %>"><%= s %></option>
+              <% }); %>
+            </select>
+            <div id="geo-status" class="pkg-geo-status"></div>
+          </div>
+
+          <!-- Price display -->
+          <div class="pkg-price-box">
+            <div class="pkg-price-label">Price for selected state</div>
+            <div id="state-price" class="pkg-price-value">₹<%= Number(pkg.price).toLocaleString('en-IN') %></div>
+            <div class="pkg-price-sub">All inclusive · <%= services.length %> services bundled</div>
+            <div id="price-note" class="pkg-price-note">Base price · GST extra</div>
+            <% if (pkg.avg_rating && pkg.avg_rating > 0) { %>
+            <% var _avgR = Math.round(pkg.avg_rating); %>
+            <div class="pkg-stars">
+              <% for(var si=1;si<=5;si++){ %>
+              <i class="fas fa-star <%= si<=_avgR ? 'pkg-star-on' : 'pkg-star-off' %>"></i>
+              <% } %>
+              <span class="pkg-stars-label"><%= Number(pkg.avg_rating).toFixed(1) %> / 5</span>
+            </div>
+            <% } %>
+          </div>
+
+          <button id="add-cart-btn" onclick="addToCart()" class="btn btn-primary btn-full pkg-mb-sm">
+            <i class="fas fa-cart-plus"></i> Add to Cart
+          </button>
+          <a href="/contact" class="btn btn-outline btn-full pkg-mb-sm">
+            <i class="fas fa-rocket"></i> Get This Package
+          </a>
+          <div class="pkg-cta-row">
+            <a href="tel:+918952006555" class="btn btn-outline pkg-cta-half">
+              <i class="fas fa-phone"></i> Call
+            </a>
+            <a href="https://wa.me/918952006555?text=Hi, I am interested in the <%= encodeURIComponent(pkg.name) %> package"
+               target="_blank" class="btn pkg-cta-half pkg-wa-btn">
+              <i class="fab fa-whatsapp"></i> WhatsApp
+            </a>
+          </div>
+
+          <div class="pkg-trust">
+            <% [
+              {icon:'fas fa-shield-halved', text:'100% Secure Process'},
+              {icon:'fas fa-user-check',   text:'Dedicated CA/CS Assigned'},
+              {icon:'fas fa-headset',      text:'Support Mon–Sat 9 AM–7 PM'},
+              {icon:'fas fa-rotate-left',  text:'Money-back Guarantee'},
+            ].forEach(function(t){ %>
+            <div class="pkg-trust-row">
+              <i class="<%= t.icon %>" style="color:var(--green);width:16px;flex-shrink:0"></i>
+              <span><%= t.text %></span>
+            </div>
+            <% }); %>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<style>
+/* ── Package Detail Layout ─────────────────────────────── */
+.pkg-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+@media (min-width: 1024px) {
+  .pkg-layout {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 36px;
+    align-items: start;
+  }
+  .pkg-right { position: sticky; top: 84px; }
+  /* On desktop: CTA first in DOM appears on right naturally */
+}
+/* On mobile: show CTA above content */
+@media (max-width: 1023px) {
+  .pkg-left  { order: 2; }
+  .pkg-right { order: 1; }
+}
+
+.pkg-left  { min-width: 0; }
+.pkg-mb    { margin-bottom: 20px; }
+.pkg-mb-sm { margin-bottom: 10px; }
+
+/* Section heading */
+.pkg-section-heading {
+  font-size: 1rem;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-dark);
+}
+.pkg-section-heading i { color: var(--blue); }
+
+/* Services list */
+.pkg-svc-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+.pkg-svc-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color .2s, background .2s;
+}
+.pkg-svc-item:hover { border-color: var(--blue); background: var(--blue-bg); }
+.pkg-svc-icon {
+  width: 40px; height: 40px;
+  border-radius: 9px;
+  background: var(--blue-bg);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+@media (min-width: 480px) {
+  .pkg-svc-icon { width: 44px; height: 44px; }
+}
+.pkg-svc-body  { flex: 1; min-width: 0; }
+.pkg-svc-name  { font-weight: 600; font-size: 14px; color: var(--text-dark); }
+.pkg-svc-desc  { font-size: 12px; color: var(--text-med); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pkg-svc-price { text-align: right; flex-shrink: 0; }
+.pkg-svc-arrow { color: var(--text-muted); font-size: 11px; flex-shrink: 0; }
+@media (max-width: 479px) {
+  .pkg-svc-price { display: none; }
+  .pkg-svc-arrow { display: none; }
+}
+
+/* Related packages grid */
+.pkg-related-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+@media (min-width: 480px) { .pkg-related-grid { grid-template-columns: repeat(2,1fr); } }
+@media (min-width: 768px) { .pkg-related-grid { grid-template-columns: repeat(3,1fr); } }
+
+.pkg-related-card {
+  display: block;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color .2s;
+}
+.pkg-related-card:hover { border-color: var(--blue); }
+
+/* CTA card */
+.pkg-cta-card { border-top: 4px solid var(--blue); }
+.pkg-cta-section { margin-bottom: 14px; }
+
+.pkg-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  display: block;
+  margin-bottom: 6px;
+}
+.pkg-state-select {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 13px;
+  font-family: 'Poppins', sans-serif;
+  outline: none;
+  background: #fff;
+  cursor: pointer;
+}
+.pkg-geo-status { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+/* Price box */
+.pkg-price-box {
+  text-align: center;
+  padding: 16px;
+  background: var(--blue-bg);
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+.pkg-price-label { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+.pkg-price-value { font-size: 2.2rem; font-weight: 800; color: var(--blue); line-height: 1.1; }
+@media (min-width: 400px) { .pkg-price-value { font-size: 2.4rem; } }
+.pkg-price-sub  { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+.pkg-price-note { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+.pkg-stars { display: flex; align-items: center; justify-content: center; gap: 3px; margin-top: 10px; }
+.pkg-stars i { font-size: 13px; }
+.pkg-stars-label { font-size: 12px; color: var(--text-muted); margin-left: 4px; }
+.pkg-star-on  { color: #f59e0b; }
+.pkg-star-off { color: #d1d5db; }
+.hero-star-on  { font-size: 12px; color: #f59e0b; }
+.hero-star-off { font-size: 12px; color: rgba(255,255,255,.35); }
+
+/* CTA row (Call + WhatsApp side by side) */
+.pkg-cta-row { display: flex; gap: 10px; margin-bottom: 10px; }
+.pkg-cta-half { flex: 1; justify-content: center; }
+.pkg-wa-btn { background: #25d366 !important; color: #fff !important; border-color: #25d366 !important; }
+
+/* Trust badges */
+.pkg-trust {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.pkg-trust-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  color: var(--text-med);
+}
+</style>
+
+<script>
+const PKG_ID     = <%= pkg.id %>;
+const BASE_PRICE = <%= pkg.price %>;
+const BASE_USD   = <%= pkg.price_usd != null ? pkg.price_usd : 'null' %>;
+const BASE_EUR   = <%= pkg.price_eur != null ? pkg.price_eur : 'null' %>;
+let currentPrice = BASE_PRICE;
+let currentState = '';
+
+function fmtPrice(inr, usd, eur) {
+  const cur = CurrencyManager.get();
+  if (cur === 'USD' && usd != null) return '$' + Number(usd).toLocaleString('en-US');
+  if (cur === 'EUR' && eur != null) return '€' + Number(eur).toLocaleString('en-US');
+  return '₹' + Number(inr).toLocaleString('en-IN');
+}
+
+function getActivePrice() {
+  const cur = CurrencyManager.get();
+  if (cur === 'USD' && BASE_USD != null) return BASE_USD;
+  if (cur === 'EUR' && BASE_EUR != null) return BASE_EUR;
+  return currentPrice;
+}
+
+function refreshPriceDisplay() {
+  const el = document.getElementById('state-price');
+  if (el) el.textContent = fmtPrice(currentPrice, BASE_USD, BASE_EUR);
+}
+
+document.addEventListener('currencychange', refreshPriceDisplay);
+document.addEventListener('DOMContentLoaded', refreshPriceDisplay);
+
+async function onStateChange(state) {
+  currentState = state;
+  if (!state) return;
+  try {
+    const res  = await fetch(`/api/package-prices?package_id=${PKG_ID}&state=${encodeURIComponent(state)}`);
+    const json = await res.json();
+    const data = json.data && json.data[0];
+    if (data && data.price !== undefined) {
+      currentPrice = parseFloat(data.price);
+      document.getElementById('state-price').textContent = fmtPrice(currentPrice, BASE_USD, BASE_EUR);
+      document.getElementById('price-note').textContent  = `State-specific price · ${state}`;
+    } else {
+      currentPrice = BASE_PRICE;
+      document.getElementById('state-price').textContent = fmtPrice(BASE_PRICE, BASE_USD, BASE_EUR);
+      document.getElementById('price-note').textContent  = 'Base price · GST extra';
+    }
+  } catch(e) { console.error(e); }
+}
+
+async function addToCart() {
+  if (!currentState) { alert('Please select your state first.'); return; }
+  const btn = document.getElementById('add-cart-btn');
+  btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Adding…';
+  const activeCur   = CurrencyManager.get();
+  const activePrice = getActivePrice();
+  try {
+    const res = await fetch('/api/cart/add-package', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ package_id: PKG_ID, state_name: currentState, price: activePrice, currency: activeCur })
+    });
+    const data = await res.json();
+    if (data.success) {
+      btn.innerHTML = '<i class="fas fa-check"></i> Added to Cart!';
+      btn.style.background = 'var(--green, #16a34a)';
+      const badge = document.getElementById('cart-count-badge');
+      const mbadge = document.getElementById('mob-cart-badge');
+      if (badge)  { badge.textContent  = data.count; badge.style.display  = 'flex'; }
+      if (mbadge) { mbadge.textContent = data.count; mbadge.style.display = 'inline-flex'; }
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-cart-plus"></i> Add to Cart';
+        btn.style.background = '';
+      }, 2000);
+    } else {
+      if (data.redirect) { window.location = data.redirect + '?next=/packages/<%= pkg.slug %>'; return; }
+      alert(data.message || 'Could not add to cart.');
+      btn.disabled = false; btn.innerHTML = '<i class="fas fa-cart-plus"></i> Add to Cart';
+    }
+  } catch(e) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-cart-plus"></i> Add to Cart'; }
+}
+
+// Geo-detect state on page load
+(async function detectState() {
+  try {
+    document.getElementById('geo-status').textContent = 'Detecting your location…';
+    const res  = await fetch('https://ipapi.co/json/');
+    const data = await res.json();
+    const region = data.region || '';
+    const sel = document.getElementById('state-select');
+    const opt = Array.from(sel.options).find(o => o.value.toLowerCase() === region.toLowerCase());
+    if (opt) {
+      sel.value = opt.value;
+      document.getElementById('geo-status').textContent = `📍 Auto-detected: ${opt.value}`;
+      onStateChange(opt.value);
+    } else {
+      document.getElementById('geo-status').textContent = 'Select your state manually';
+      sel.options[0].text = '— Select your state —';
+    }
+  } catch(e) {
+    const sel = document.getElementById('state-select');
+    sel.options[0].text = '— Select your state —';
+    document.getElementById('geo-status').textContent = 'Select your state manually';
+  }
+})();
+</script>
+
+<%- include('partials/footer') %>

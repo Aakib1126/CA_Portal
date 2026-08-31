@@ -1,0 +1,103 @@
+<%- include('partials/header', { title }) %>
+<%- include('partials/navbar') %>
+
+<div class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="/">Home</a><i class="fas fa-chevron-right"></i> About Us</div>
+    <h1>About MFiling</h1>
+    <p>India's most trusted platform for business registration and compliance services.</p>
+  </div>
+</div>
+
+<!-- Story -->
+<section class="section">
+  <div class="container">
+    <div class="why-grid">
+      <div data-aos="fade-right">
+        <div class="badge" style="display:inline-block;background:var(--blue-bg);color:var(--blue);font-size:12px;font-weight:600;padding:4px 14px;border-radius:99px;margin-bottom:14px;text-transform:uppercase;letter-spacing:.8px">Our Story</div>
+        <h2 style="margin-bottom:18px"><%= about.story_heading || 'Making Business Compliance Accessible to Every Indian' %></h2>
+        <p style="margin-bottom:16px"><%= about.story_p1 || '' %></p>
+        <p style="margin-bottom:16px"><%= about.story_p2 || '' %></p>
+        <p style="margin-bottom:28px"><%= about.story_p3 || '' %></p>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+          <% [
+            {n: about.stat1_value||'2017', l: about.stat1_label||'Founded'},
+            {n: about.stat2_value||'10K+', l: about.stat2_label||'Clients'},
+            {n: about.stat3_value||'50+',  l: about.stat3_label||'Experts'},
+          ].forEach(function(s){ %>
+          <div style="background:var(--blue-bg);border-radius:var(--radius-md);padding:20px;text-align:center">
+            <div style="font-size:1.8rem;font-weight:800;color:var(--blue)"><%= s.n %></div>
+            <div style="font-size:13px;color:var(--text-muted);margin-top:4px"><%= s.l %></div>
+          </div>
+          <% }); %>
+        </div>
+      </div>
+      <div class="why-image" data-aos="fade-left">
+        <div class="stat-box"><div class="icon"><i class="fas fa-bullseye"></i></div><div><div class="num">Mission</div><div class="lbl"><%= about.mission_text || 'Simplify compliance for every Indian business' %></div></div></div>
+        <div class="stat-box"><div class="icon"><i class="fas fa-eye"></i></div><div><div class="num">Vision</div><div class="lbl"><%= about.vision_text || "India's #1 online platform for business services" %></div></div></div>
+        <div class="stat-box"><div class="icon"><i class="fas fa-heart"></i></div><div><div class="num">Values</div><div class="lbl"><%= about.values_text || 'Transparency · Expertise · Affordability' %></div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Why Us (from why_choose_us table) -->
+<% if(locals.whyUs && whyUs.length){ %>
+<section class="section section-bg">
+  <div class="container">
+    <div class="section-title" data-aos="fade-up">
+      <div class="badge">Why Us</div>
+      <h2>What Sets Us Apart</h2>
+    </div>
+    <%
+      var palette = ['#1a3c8f','#f97316','#059669','#7c3aed','#dc2626','#d97706','#0891b2','#db2777'];
+    %>
+    <div class="grid-4">
+      <% whyUs.forEach(function(w,i){ %>
+      <div class="cat-card" data-aos="fade-up" data-aos-delay="<%= (i%4)*60 %>">
+        <div class="cat-icon why-ab-icon" data-color="<%= palette[i%palette.length] %>">
+          <i class="<%= w.icon %> why-ab-i"></i>
+        </div>
+        <h3><%= w.title %></h3>
+        <p><%= w.description %></p>
+      </div>
+      <% }); %>
+    </div>
+  </div>
+</section>
+<script>
+  document.querySelectorAll('.why-ab-icon').forEach(function(el){
+    var c=el.dataset.color;
+    el.style.background=c+'20';
+    el.querySelector('.why-ab-i').style.color=c;
+  });
+</script>
+<% } %>
+
+<!-- Team -->
+<% if(locals.team && team.length){ %>
+<section class="section">
+  <div class="container">
+    <div class="section-title" data-aos="fade-up">
+      <div class="badge">Leadership</div>
+      <h2>Meet the Founding Team</h2>
+    </div>
+    <div class="grid-3">
+      <% team.forEach(function(m,i){ %>
+      <div class="lawyer-card" data-aos="fade-up" data-aos-delay="<%= i*100 %>">
+        <% if(m.image){ %>
+        <img src="<%= m.image %>" alt="<%= m.name %>" style="width:80px;height:80px;border-radius:50%;object-fit:cover;margin:0 auto 16px;display:block;border:3px solid var(--border)"/>
+        <% } else { %>
+        <div class="lawyer-avatar" style="background:<%= m.color||'#1a3c8f' %>"><%= m.initials||'' %></div>
+        <% } %>
+        <h3><%= m.name %></h3>
+        <div class="lawyer-designation"><%= m.role||'' %></div>
+        <p class="lawyer-spec"><%= m.specialization||'' %></p>
+      </div>
+      <% }); %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<%- include('partials/footer') %>

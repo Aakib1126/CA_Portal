@@ -1,0 +1,110 @@
+<%- include('partials/header', { title }) %>
+<%- include('partials/navbar') %>
+
+<!-- Page Hero -->
+<div class="page-hero">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="/">Home</a><i class="fas fa-chevron-right"></i>
+      Packages
+    </div>
+    <h1 style="font-size:2rem;margin-top:8px">Service Packages</h1>
+    <p style="margin-top:6px;opacity:.85">Bundled solutions designed to cover all your business compliance needs at one price.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+
+    <% if(!pkgs || !pkgs.length){ %>
+    <div style="text-align:center;padding:100px 0;color:var(--text-muted)">
+      <i class="fas fa-box-open" style="font-size:48px;margin-bottom:16px;opacity:.3"></i>
+      <p style="font-size:16px">No packages available yet. Check back soon.</p>
+    </div>
+    <% } else { %>
+
+    <%/* ── Grouped by category ── */%>
+    <% cats.forEach(function(cat){ %>
+    <% if(grouped[cat.id] && grouped[cat.id].items.length){ %>
+    <div style="margin-bottom:56px" data-aos="fade-up">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px">
+        <div style="width:36px;height:36px;border-radius:8px;background:<%= cat.color||'#1a3c8f' %>;display:flex;align-items:center;justify-content:center">
+          <i class="<%= cat.icon %>" style="color:#fff;font-size:15px"></i>
+        </div>
+        <h2 style="font-size:1.35rem;font-weight:700;color:var(--text-dark)"><%= cat.name %></h2>
+        <div style="flex:1;height:1px;background:var(--border)"></div>
+      </div>
+      <div class="grid-3">
+        <% grouped[cat.id].items.forEach(function(pkg, i){ %>
+        <div class="package-card" data-aos="fade-up" data-aos-delay="<%= (i%3)*80 %>" style="position:relative;overflow:hidden">
+          <% if(pkg.is_featured){ %>
+          <div style="position:absolute;top:14px;right:-22px;background:#f97316;color:#fff;font-size:9px;font-weight:700;padding:3px 28px;transform:rotate(45deg);letter-spacing:.6px;text-transform:uppercase">Popular</div>
+          <% } %>
+          <div class="pkg-icon" style="background:<%- cat.color||'#1a3c8f' %>22">
+            <% if(pkg.image){ %>
+            <img src="<%= pkg.image %>" alt="<%= pkg.name %>" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"/>
+            <% } else { %>
+            <i class="fas fa-box" style="color:<%= cat.color||'#1a3c8f' %>"></i>
+            <% } %>
+          </div>
+          <div class="pkg-body">
+            <div style="font-size:11px;color:<%= cat.color||'#1a3c8f' %>;font-weight:700;text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px"><%= cat.name %></div>
+            <h3 style="font-size:1rem;font-weight:700;margin-bottom:8px"><%= pkg.name %></h3>
+            <p style="font-size:13px;color:var(--text-med);margin-bottom:14px;line-height:1.6"><%= pkg.short_desc||'' %></p>
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;font-size:12px;color:var(--text-muted)">
+              <i class="fas fa-cubes"></i> <%= pkg.service_count %> service<%= pkg.service_count!=1?'s':'' %> included
+            </div>
+          </div>
+          <div class="pkg-footer">
+            <div class="pkg-price">
+              <span style="font-size:11px;color:var(--text-muted)">Starting at</span>
+              <div style="font-size:1.5rem;font-weight:800;color:var(--blue)"><span data-price-inr="<%= pkg.price %>" data-price-usd="<%= pkg.price_usd||'' %>" data-price-eur="<%= pkg.price_eur||'' %>">₹<%= Number(pkg.price).toLocaleString('en-IN') %></span></div>
+            </div>
+            <a href="/packages/<%= pkg.slug %>" class="btn btn-blue btn-sm">View Details <i class="fas fa-arrow-right"></i></a>
+          </div>
+        </div>
+        <% }); %>
+      </div>
+    </div>
+    <% } %>
+    <% }); %>
+
+    <%/* ── Uncategorised ── */%>
+    <% if(ungrouped && ungrouped.length){ %>
+    <div data-aos="fade-up">
+      <h2 style="font-size:1.35rem;font-weight:700;margin-bottom:24px;color:var(--text-dark)">Other Packages</h2>
+      <div class="grid-3">
+        <% ungrouped.forEach(function(pkg){ %>
+        <div class="package-card">
+          <div class="pkg-icon"><i class="fas fa-box"></i></div>
+          <div class="pkg-body">
+            <h3 style="font-size:1rem;font-weight:700;margin-bottom:8px"><%= pkg.name %></h3>
+            <p style="font-size:13px;color:var(--text-med);margin-bottom:14px"><%= pkg.short_desc||'' %></p>
+            <div style="font-size:12px;color:var(--text-muted)"><i class="fas fa-cubes"></i> <%= pkg.service_count %> services</div>
+          </div>
+          <div class="pkg-footer">
+            <div style="font-size:1.5rem;font-weight:800;color:var(--blue)"><span data-price-inr="<%= pkg.price %>" data-price-usd="<%= pkg.price_usd||'' %>" data-price-eur="<%= pkg.price_eur||'' %>">₹<%= Number(pkg.price).toLocaleString('en-IN') %></span></div>
+            <a href="/packages/<%= pkg.slug %>" class="btn btn-blue btn-sm">View Details</a>
+          </div>
+        </div>
+        <% }); %>
+      </div>
+    </div>
+    <% } %>
+
+    <% } %>
+  </div>
+</section>
+
+<style>
+.package-card{background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.06);display:flex;flex-direction:column;transition:.3s;overflow:hidden}
+.package-card:hover{border-color:var(--blue);box-shadow:0 8px 32px rgba(26,60,143,.12);transform:translateY(-3px)}
+.pkg-icon{width:100%;height:120px;background:var(--blue-bg);display:flex;align-items:center;justify-content:center;font-size:36px;color:var(--blue)}
+.pkg-body{padding:20px 20px 12px;flex:1}
+.pkg-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+@media(max-width:900px){.grid-3{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.grid-3{grid-template-columns:1fr}}
+</style>
+
+<%- include('partials/footer') %>

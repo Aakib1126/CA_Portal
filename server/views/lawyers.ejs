@@ -1,0 +1,74 @@
+<%- include('partials/header', { title }) %>
+<%- include('partials/navbar') %>
+
+<div class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="/">Home</a><i class="fas fa-chevron-right"></i> Our Experts</div>
+    <h1>Meet Our Expert Team</h1>
+    <p>Qualified Chartered Accountants, Company Secretaries, and Legal Advocates dedicated to your business success.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <!-- Stats -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:60px">
+      <% [{n:'50+',l:'Qualified Experts'},{n:'8+',l:'Avg. Years Experience'},{n:'10K+',l:'Clients Served'},{n:'4.9★',l:'Average Rating'}].forEach(function(s,i){ %>
+      <div class="stat-card" style="background:#fff;border:1px solid var(--border);border-radius:var(--radius-md);padding:24px;text-align:center" data-aos="fade-up" data-aos-delay="<%= i*80 %>">
+        <div style="font-size:2rem;font-weight:800;color:var(--blue)"><%= s.n %></div>
+        <div style="font-size:13px;color:var(--text-light);margin-top:4px"><%= s.l %></div>
+      </div>
+      <% }); %>
+    </div>
+
+    <div class="section-title" data-aos="fade-up">
+      <div class="badge">Our Team</div>
+      <h2>CA, CS &amp; Legal Experts</h2>
+      <p>Every expert on our team is a fully qualified professional with domain-specific expertise.</p>
+    </div>
+
+    <div class="grid-4">
+      <% lawyers.forEach(function(l,i){ %>
+      <div class="lawyer-card" data-aos="fade-up" data-aos-delay="<%= (i%4)*80 %>">
+        <div class="lawyer-avatar" style="background:<%= l.color %>"><%= l.initials %></div>
+        <h3><%= l.name %></h3>
+        <div class="lawyer-designation"><%= l.designation %></div>
+        <p class="lawyer-spec"><%= l.specialization %></p>
+        <div class="lawyer-exp"><i class="fas fa-briefcase"></i> <%= l.experience %> Years Exp.</div>
+        <% if(l.bio){ %>
+        <p style="font-size:13px;color:var(--text-light);margin-top:12px;line-height:1.6"><%= l.bio %></p>
+        <% } %>
+        <a href="/talk-to-lawyer" class="btn btn-primary btn-full btn-sm" style="margin-top:16px">
+          <i class="fas fa-headset"></i> Book Consultation
+        </a>
+      </div>
+      <% }); %>
+    </div>
+  </div>
+</section>
+
+<!-- Trust Section -->
+<section class="section section-bg">
+  <div class="container">
+    <div class="section-title" data-aos="fade-up">
+      <h2>Why Our Experts Are Different</h2>
+    </div>
+    <div class="grid-3">
+      <% [
+        {icon:'fas fa-graduation-cap', title:'Fully Qualified',   desc:'All experts hold recognized qualifications from ICAI, ICSI, or Bar Council of India.'},
+        {icon:'fas fa-sync-alt',       title:'Continuously Updated', desc:'Regular training on latest regulations, amendments, and government notifications.'},
+        {icon:'fas fa-user-shield',    title:'Dedicated to You',  desc:'Each client is assigned a dedicated expert who manages their account personally.'},
+      ].forEach(function(f,i){ %>
+      <div class="info-card text-center" data-aos="fade-up" data-aos-delay="<%= i*100 %>">
+        <div style="width:64px;height:64px;background:var(--blue-bg);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px">
+          <i class="<%= f.icon %>" style="color:var(--blue);font-size:26px"></i>
+        </div>
+        <h3><%= f.title %></h3>
+        <p style="font-size:14px;margin-top:8px"><%= f.desc %></p>
+      </div>
+      <% }); %>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

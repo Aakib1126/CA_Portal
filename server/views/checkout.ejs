@@ -1,0 +1,171 @@
+<%- include('partials/header', { title }) %>
+<%- include('partials/navbar') %>
+
+<div class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="/">Home</a><i class="fas fa-chevron-right"></i><a href="/cart">Cart</a><i class="fas fa-chevron-right"></i> Checkout</div>
+    <h1>Checkout</h1>
+    <p>Review your order and fill in delivery details.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+
+    <% if (error) { %>
+    <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:14px 18px;margin-bottom:24px;display:flex;align-items:center;gap:10px;color:#dc2626;font-size:14px">
+      <i class="fas fa-circle-exclamation"></i> <%= error %>
+    </div>
+    <% } %>
+
+    <div style="display:grid;grid-template-columns:1fr 360px;gap:32px;align-items:start">
+
+      <!-- Left: Form -->
+      <div>
+        <form method="POST" action="/checkout" id="checkout-form">
+
+          <!-- Client Details -->
+          <div class="info-card" style="margin-bottom:20px">
+            <h3 style="font-size:1rem;font-weight:700;margin-bottom:18px;display:flex;align-items:center;gap:8px">
+              <i class="fas fa-user" style="color:var(--blue)"></i> Personal Details
+            </h3>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+              <div>
+                <label class="co-label">Full Name <span style="color:#ef4444">*</span></label>
+                <input type="text" name="name" required class="co-input" value="<%= profile.name || '' %>"/>
+              </div>
+              <div>
+                <label class="co-label">Email <span style="color:#ef4444">*</span></label>
+                <input type="email" name="email" required class="co-input" value="<%= profile.email || '' %>"/>
+              </div>
+              <div>
+                <label class="co-label">Phone <span style="color:#ef4444">*</span></label>
+                <input type="tel" name="phone" required class="co-input" value="<%= profile.phone || '' %>" placeholder="+91 98765 43210"/>
+              </div>
+              <div>
+                <label class="co-label">GST Number <span style="color:var(--text-muted);font-weight:400">(Optional)</span></label>
+                <input type="text" name="gst_number" class="co-input" value="<%= profile.gst_number || '' %>" placeholder="22AAAAA0000A1Z5"/>
+              </div>
+            </div>
+          </div>
+
+          <!-- Address -->
+          <div class="info-card" style="margin-bottom:20px">
+            <h3 style="font-size:1rem;font-weight:700;margin-bottom:18px;display:flex;align-items:center;gap:8px">
+              <i class="fas fa-map-marker-alt" style="color:var(--blue)"></i> Address Details
+            </h3>
+            <div style="margin-bottom:14px">
+              <label class="co-label">Full Address <span style="color:#ef4444">*</span></label>
+              <textarea name="address" required rows="2" class="co-input" style="resize:vertical" placeholder="House No, Street, Area"><%= profile.address || '' %></textarea>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+              <div>
+                <label class="co-label">Landmark</label>
+                <input type="text" name="landmark" class="co-input" placeholder="Near bus stand, etc."/>
+              </div>
+              <div>
+                <label class="co-label">City <span style="color:#ef4444">*</span></label>
+                <input type="text" name="city" required class="co-input" value="<%= profile.city || '' %>" placeholder="New Delhi"/>
+              </div>
+              <div>
+                <label class="co-label">State</label>
+                <input type="text" name="state" class="co-input" value="<%= profile.state || '' %>" placeholder="Delhi"/>
+              </div>
+              <div>
+                <label class="co-label">Pincode <span style="color:#ef4444">*</span></label>
+                <input type="text" name="pincode" required class="co-input" value="<%= profile.pincode || '' %>" placeholder="110001" maxlength="6" pattern="[0-9]{6}"/>
+              </div>
+            </div>
+          </div>
+
+          <!-- Services list (read-only) -->
+          <div class="info-card" style="margin-bottom:20px">
+            <h3 style="font-size:1rem;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px">
+              <i class="fas fa-briefcase" style="color:var(--blue)"></i> Selected Services
+            </h3>
+            <% cartItems.forEach(function(item){ %>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)">
+              <div style="display:flex;align-items:center;gap:10px">
+                <div style="width:36px;height:36px;border-radius:8px;background:var(--blue-bg);display:flex;align-items:center;justify-content:center;color:var(--blue);font-size:16px;flex-shrink:0">
+                  <i class="<%= item.icon || 'fas fa-file-alt' %>"></i>
+                </div>
+                <div>
+                  <div style="font-weight:600;font-size:14px;color:var(--text-dark)"><%= item.service_name %></div>
+                  <div style="font-size:12px;color:var(--text-muted)"><i class="fas fa-map-marker-alt" style="color:var(--blue);margin-right:3px"></i><%= item.state_name %> &nbsp;×&nbsp; <%= item.quantity %></div>
+                </div>
+              </div>
+              <div style="font-weight:700;color:var(--blue)"><%= currency === 'INR' ? '₹' : (currency === 'USD' ? '$' : '€') %><%= (item.price * item.quantity).toLocaleString(currency === 'INR' ? 'en-IN' : 'en-US') %></div>
+            </div>
+            <% }); %>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full" style="font-size:16px;padding:14px">
+            <i class="fas fa-check-circle"></i> Place Order
+          </button>
+        </form>
+      </div>
+
+      <!-- Right: Order Summary -->
+      <div style="position:sticky;top:84px">
+        <div class="info-card" style="border-top:4px solid var(--blue)">
+          <h3 style="font-size:1rem;margin-bottom:18px;font-weight:700"><i class="fas fa-receipt" style="color:var(--blue);margin-right:8px"></i>Order Summary</h3>
+
+          <%
+            var isINR = currency === 'INR';
+            var cgst  = isINR ? subtotal * 0.09 : 0;
+            var sgst  = isINR ? subtotal * 0.09 : 0;
+            var grand = subtotal + cgst + sgst;
+            var curSym = currency === 'USD' ? '$' : (currency === 'EUR' ? '€' : '₹');
+            var curLocale = currency === 'INR' ? 'en-IN' : 'en-US';
+            function fmtCur(n){ return curSym + Number(n).toLocaleString(curLocale, {minimumFractionDigits:2}); }
+          %>
+          <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px">
+            <div style="display:flex;justify-content:space-between;font-size:14px;color:var(--text-med)">
+              <span>Subtotal (<%= cartItems.length %> item<%= cartItems.length>1?'s':'' %>)</span>
+              <span><%= fmtCur(subtotal) %></span>
+            </div>
+            <% if(isINR){ %>
+            <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text-muted)">
+              <span>CGST 9%</span><span><%= fmtCur(cgst) %></span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text-muted)">
+              <span>SGST 9%</span><span><%= fmtCur(sgst) %></span>
+            </div>
+            <% } %>
+            <div style="height:1px;background:var(--border);margin:4px 0"></div>
+            <div style="display:flex;justify-content:space-between;font-size:1.1rem;font-weight:800;color:var(--blue)">
+              <span>Grand Total</span><span><%= fmtCur(grand) %></span>
+            </div>
+            <% if(isINR){ %><div style="font-size:11px;color:var(--text-muted);text-align:right">Inclusive of 18% GST</div><% } %>
+          </div>
+
+          <div style="border-top:1px solid var(--border);padding-top:14px;display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-med)"><i class="fas fa-shield-halved" style="color:var(--green)"></i> Secure Order Processing</div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-med)"><i class="fas fa-user-check" style="color:var(--green)"></i> Dedicated CA / CS Assigned</div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-med)"><i class="fas fa-rotate-left" style="color:var(--green)"></i> Money-back Guarantee</div>
+          </div>
+        </div>
+
+        <a href="/cart" class="btn btn-outline btn-full" style="margin-top:12px;font-size:13px">
+          <i class="fas fa-arrow-left"></i> Back to Cart
+        </a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<style>
+.co-label { display:block; font-size:13px; font-weight:600; color:var(--text-dark); margin-bottom:5px; }
+.co-input { width:100%; padding:9px 13px; border:1.5px solid var(--border); border-radius:8px; font-size:14px; font-family:inherit; outline:none; transition:.2s; box-sizing:border-box; background:#fff; }
+.co-input:focus { border-color:var(--blue); }
+@media(max-width:900px){
+  section .container > div { grid-template-columns:1fr !important; }
+  section .container > div > div:last-child { position:static !important; }
+}
+@media(max-width:600px){
+  .info-card div[style*="grid-template-columns:1fr 1fr"] { grid-template-columns:1fr !important; }
+}
+</style>
+
+<%- include('partials/footer') %>

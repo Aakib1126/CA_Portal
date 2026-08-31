@@ -1,0 +1,119 @@
+<%- include('partials/header', { title }) %>
+<%- include('partials/navbar') %>
+
+
+<div class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="/">Home</a><i class="fas fa-chevron-right"></i> Contact</div>
+    <h1>Get in Touch</h1>
+    <p>Fill the form below or call us directly. Our experts respond within 24 hours.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div class="contact-grid">
+
+      <!-- Left: Contact Info -->
+      <div data-aos="fade-right">
+        <h2 style="font-size:clamp(1.2rem,3vw,1.5rem);margin-bottom:24px">We Are Here to Help</h2>
+
+        <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:32px">
+          <div class="contact-info-item">
+            <div class="contact-info-icon"><i class="fas fa-phone"></i></div>
+            <div>
+              <h4>Phone</h4>
+              <a href="tel:+918952006555">+91 89520 06555</a>
+              <p style="font-size:12px;margin-top:2px">Mon–Sat: 9 AM – 7 PM IST</p>
+            </div>
+          </div>
+          <div class="contact-info-item">
+            <div class="contact-info-icon"><i class="fas fa-envelope"></i></div>
+            <div>
+              <h4>Email</h4>
+              <a href="mailto:info@mfiling.com">info@mfiling.com</a>
+              <p style="font-size:12px;margin-top:2px">We reply within 24 hours</p>
+            </div>
+          </div>
+          <div class="contact-info-item">
+            <div class="contact-info-icon"><i class="fab fa-whatsapp"></i></div>
+            <div>
+              <h4>WhatsApp</h4>
+              <a href="https://wa.me/918952006555" target="_blank">+91 89520 06555</a>
+              <p style="font-size:12px;margin-top:2px">Quick responses on WhatsApp</p>
+            </div>
+          </div>
+          <div class="contact-info-item">
+            <div class="contact-info-icon"><i class="fas fa-map-marker-alt"></i></div>
+            <div>
+              <h4>Location</h4>
+              <p>Pan India Services — 100% Online</p>
+              <p style="font-size:12px;margin-top:2px">Serving all 28 states + UTs</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Service Tags -->
+        <h3 style="font-size:14px;margin-bottom:12px;color:var(--text-dark)">Popular Services</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <% ['Private Limited','LLP','GST Registration','Trademark','ITR Filing','Annual Compliance'].forEach(function(s){ %>
+          <span style="background:var(--blue-bg);color:var(--blue);font-size:11px;font-weight:600;padding:5px 12px;border-radius:99px"><%= s %></span>
+          <% }); %>
+        </div>
+      </div>
+
+      <!-- Right: Form -->
+      <div data-aos="fade-left">
+        <div class="info-card" style="border-top:4px solid var(--blue)">
+          <h3 style="margin-bottom:6px;font-size:1.1rem">Request Free Consultation</h3>
+          <p style="font-size:13px;color:var(--text-light);margin-bottom:24px">Fill in your details and a CA/CS expert will call you back.</p>
+
+          <% if(success){ %>
+          <div class="alert-success" style="margin-bottom:20px">
+            <i class="fas fa-check-circle"></i>
+            Thank you! Your enquiry has been submitted. Our team will contact you within 24 hours.
+          </div>
+          <% } %>
+          <% if(typeof error !== 'undefined' && error){ %>
+          <div class="alert-error" style="margin-bottom:20px"><%= error %></div>
+          <% } %>
+
+          <form method="POST" action="/contact">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Full Name *</label>
+                <input type="text" name="name" class="form-control" placeholder="Rajesh Kumar" required/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Phone Number *</label>
+                <input type="tel" name="phone" class="form-control" placeholder="+91 98765 43210" required/>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email Address *</label>
+              <input type="email" name="email" class="form-control" placeholder="rajesh@company.com" required/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Service Interested In</label>
+              <select name="service_id" class="form-control">
+                <option value="">Select a service (optional)</option>
+                <% svcs.forEach(function(s){ %>
+                <option value="<%= s.id %>"><%= s.name %></option>
+                <% }); %>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Message</label>
+              <textarea name="message" class="form-control" rows="4" placeholder="Tell us about your business and what help you need…"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full btn-lg">
+              <i class="fas fa-paper-plane"></i> Submit Enquiry
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

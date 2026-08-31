@@ -1,0 +1,70 @@
+<%- include('partials/header', { title }) %>
+<%- include('partials/navbar') %>
+
+<div class="page-hero">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="/">Home</a><i class="fas fa-chevron-right"></i>
+      <%= page.title %>
+    </div>
+    <h1><%= page.title %></h1>
+    <p style="opacity:.85;margin-top:6px">
+      Last updated: <%= new Date(page.updated_at).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}) %>
+    </p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div style="display:grid;grid-template-columns:220px 1fr;gap:40px;align-items:start">
+
+      <!-- Sidebar -->
+      <div style="position:sticky;top:84px" data-aos="fade-right">
+        <div class="info-card">
+          <h4 style="font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:14px">Legal Pages</h4>
+          <nav style="display:flex;flex-direction:column;gap:4px">
+            <% [
+              {slug:'terms',   label:'Terms of Service', icon:'fas fa-file-contract'},
+              {slug:'privacy', label:'Privacy Policy',   icon:'fas fa-shield-halved'},
+              {slug:'refund',  label:'Refund Policy',    icon:'fas fa-rotate-left'},
+            ].forEach(function(p){ var active = page_key===p.slug; %>
+            <a href="/<%= p.slug %>" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;font-size:13px;font-weight:500;text-decoration:none;transition:.2s;background:<%= active?'var(--blue-bg)':'transparent' %>;color:<%= active?'var(--blue)':'var(--text-med)' %>">
+              <i class="<%= p.icon %>" style="width:16px;text-align:center;color:<%= active?'var(--blue)':'var(--text-muted)' %>"></i>
+              <%= p.label %>
+            </a>
+            <% }); %>
+          </nav>
+          <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border)">
+            <p style="font-size:12px;color:var(--text-muted);margin-bottom:10px">Questions about our policies?</p>
+            <a href="/consult" class="btn btn-blue btn-sm btn-full">Contact Us</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Content from DB -->
+      <div data-aos="fade-left">
+        <div class="info-card policy-content">
+          <%- page.content %>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<style>
+.policy-content h2{font-size:1.3rem;color:var(--text-dark);margin:28px 0 10px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.policy-content h2:first-child{margin-top:0}
+.policy-content h3{font-size:1rem;font-weight:700;color:var(--blue);margin:22px 0 8px}
+.policy-content p{font-size:15px;line-height:1.8;color:var(--text-med);margin-bottom:14px}
+.policy-content ul,.policy-content ol{padding-left:22px;margin-bottom:14px}
+.policy-content li{font-size:15px;line-height:1.8;color:var(--text-med);margin-bottom:6px}
+.policy-content em{color:var(--text-muted);font-size:13px}
+.policy-content a{color:var(--blue)}
+@media(max-width:768px){
+  div[style*="grid-template-columns:220px"]{grid-template-columns:1fr!important}
+  div[style*="sticky"]{position:static!important}
+}
+</style>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,206 @@
+<%- include('partials/header', { title }) %>
+<%- include('partials/navbar') %>
+<% var _ss = locals.siteSettings || {}; %>
+<% var _cs = locals.consultSettings || {}; %>
+<% var _ff = locals.consultFields || []; %>
+<% function getField(key){ return _ff.find(function(f){ return f.field_key === key; }) || { is_enabled:1, is_required:0, label:key, placeholder:'' }; } %>
+
+<div class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="/">Home</a><i class="fas fa-chevron-right"></i> <%= _cs.hero_title || 'Book Free Consultation' %></div>
+    <h1><%= _cs.hero_title || 'Book Free Consultation' %></h1>
+    <p><%= _cs.hero_subtitle || 'Speak to our expert CA &amp; CS team. Get answers to your business compliance questions.' %></p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div class="<%= (_cs.show_experts_panel === '0') ? '' : 'contact-grid' %>">
+
+      <!-- Left: Why Consult With Us -->
+      <% if (_cs.show_experts_panel !== '0') { %>
+      <div data-aos="fade-right">
+        <h2 style="font-size:clamp(1.2rem,3vw,1.4rem);margin-bottom:8px"><%= _cs.left_heading || 'Our Experts Are Ready to Help' %></h2>
+        <p style="margin-bottom:28px;font-size:14px"><%= _cs.left_subheading || 'All consultations are free, confidential, and conducted by qualified CAs and Company Secretaries.' %></p>
+
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <% (locals.experts || []).forEach(function(e){ %>
+          <div style="display:flex;align-items:flex-start;gap:14px;background:#fff;border:1px solid var(--border);border-radius:var(--radius-md);padding:14px 16px">
+            <div style="width:48px;height:48px;border-radius:50%;background:<%= e.color %>;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff;flex-shrink:0"><%= e.initials %></div>
+            <div style="flex:1">
+              <div style="font-weight:700;font-size:14px;color:var(--text-dark)"><%= e.name %></div>
+              <div style="font-size:12px;color:<%= e.color %>;font-weight:600;margin-bottom:4px"><%= e.designation %></div>
+              <div style="font-size:12px;color:var(--text-light);margin-bottom:8px"><%= e.specialization %></div>
+              <span class="lawyer-exp"><i class="fas fa-briefcase"></i> <%= e.experience %> Yrs Exp.</span>
+            </div>
+          </div>
+          <% }); %>
+        </div>
+
+        <div style="background:var(--blue-bg);border-radius:var(--radius-md);padding:18px;margin-top:20px">
+          <h4 style="color:var(--blue);margin-bottom:10px;font-size:14px"><i class="fas fa-clock" style="margin-right:8px"></i>Availability</h4>
+          <p style="font-size:13px;margin-bottom:6px"><%= _ss.working_hours || 'Mon–Sat: 9 AM – 7 PM' %></p>
+          <p style="font-size:13px">For urgent queries, WhatsApp us anytime.</p>
+        </div>
+      </div>
+      <% } %>
+
+      <!-- Right: Multi-step Form -->
+      <div data-aos="fade-left">
+        <div class="info-card" style="border-top:4px solid var(--orange)">
+
+          <% if (step === 'verify') { %>
+            <!-- ── STEP 2: OTP Verification ── -->
+            <div id="step2-otp">
+              <div style="text-align:center;margin-bottom:24px">
+                <div style="width:60px;height:60px;border-radius:50%;background:#f0fdf4;display:flex;align-items:center;justify-content:center;margin:0 auto 16px">
+                  <i class="fas fa-envelope-open-text" style="font-size:24px;color:#16a34a"></i>
+                </div>
+                <h3 style="font-size:1.1rem;margin-bottom:6px">Verify Your Email</h3>
+                <p style="font-size:13px;color:var(--text-light)">Enter the 6-digit OTP sent to <strong><%= email %></strong></p>
+              </div>
+
+              <% if (typeof error !== 'undefined' && error) { %>
+                <div class="alert-error" style="margin-bottom:16px"><%= error %></div>
+              <% } %>
+
+              <form method="POST" action="/consult/verify-otp">
+                <input type="hidden" name="email" value="<%= email %>" />
+                <div style="text-align:center">
+                  <input type="text" name="otp" class="form-control" placeholder="Enter 6-digit OTP"
+                         maxlength="6" pattern="[0-9]{6}" required
+                         style="text-align:center;font-size:1.5rem;letter-spacing:8px;max-width:220px;margin:0 auto 20px" />
+                </div>
+                <button type="submit" class="btn btn-primary btn-full btn-lg">
+                  <i class="fas fa-check-circle"></i> Verify & Submit
+                </button>
+              </form>
+
+              <div style="text-align:center;margin-top:16px">
+                <form method="POST" action="/consult/resend-otp" style="display:inline">
+                  <input type="hidden" name="email" value="<%= email %>" />
+                  <button type="submit" style="background:none;border:none;color:var(--blue);font-size:13px;cursor:pointer;text-decoration:underline">
+                    <i class="fas fa-redo"></i> Resend OTP
+                  </button>
+                </form>
+                <span style="color:var(--text-muted);margin:0 8px">|</span>
+                <a href="/consult" style="color:var(--text-muted);font-size:13px;text-decoration:underline">Start over</a>
+              </div>
+            </div>
+
+          <% } else if (step === 'done') { %>
+            <!-- ── STEP 3: Success ── -->
+            <div style="text-align:center;padding:20px 0">
+              <div style="width:80px;height:80px;border-radius:50%;background:#f0fdf4;display:flex;align-items:center;justify-content:center;margin:0 auto 20px">
+                <i class="fas fa-check" style="font-size:36px;color:#16a34a"></i>
+              </div>
+              <h3 style="font-size:1.2rem;margin-bottom:10px;color:#16a34a">Consultation Requested!</h3>
+              <p style="font-size:14px;color:var(--text-light);margin-bottom:24px">
+                <%= _cs.success_message || 'Thank you! Our expert will call you within 2 business hours on the provided number.' %>
+              </p>
+              <a href="/" class="btn btn-primary">
+                <i class="fas fa-home"></i> Back to Home
+              </a>
+            </div>
+
+          <% } else { %>
+            <!-- ── STEP 1: Consultation Form ── -->
+            <h3 style="margin-bottom:4px;font-size:1.1rem"><%= _cs.form_title || 'Request Free Consultation' %></h3>
+            <p style="font-size:13px;color:var(--text-light);margin-bottom:24px">
+              <%= _cs.form_subtitle || "Fill in the form below and we'll call you within 2 hours." %>
+            </p>
+
+            <% if (typeof error !== 'undefined' && error) { %>
+              <div class="alert-error" style="margin-bottom:16px"><%= error %></div>
+            <% } %>
+
+            <form method="POST" action="/consult/send-otp" id="consult-form">
+              <% var nameF = getField('name'); var emailF = getField('email'); var phoneF = getField('phone'); %>
+              <% var expertF = getField('expert_id'); var serviceF = getField('service_id'); var msgF = getField('message'); %>
+
+              <% if (nameF.is_enabled || emailF.is_enabled) { %>
+              <div class="form-row">
+                <% if (nameF.is_enabled) { %>
+                <div class="form-group">
+                  <label class="form-label"><%= nameF.label || 'Full Name' %> <% if(nameF.is_required){ %> *<% } %></label>
+                  <input type="text" name="name" class="form-control"
+                         placeholder="<%= nameF.placeholder || 'Your full name' %>"
+                         <%= nameF.is_required ? 'required' : '' %>
+                         value="<%= typeof formData !== 'undefined' && formData.name ? formData.name : '' %>" />
+                </div>
+                <% } %>
+                <% if (phoneF.is_enabled) { %>
+                <div class="form-group">
+                  <label class="form-label"><%= phoneF.label || 'Phone Number' %> <% if(phoneF.is_required){ %> *<% } %></label>
+                  <input type="tel" name="phone" class="form-control"
+                         placeholder="<%= phoneF.placeholder || '+91 98765 43210' %>"
+                         <%= phoneF.is_required ? 'required' : '' %>
+                         value="<%= typeof formData !== 'undefined' && formData.phone ? formData.phone : '' %>" />
+                </div>
+                <% } %>
+              </div>
+              <% } %>
+
+              <% if (emailF.is_enabled) { %>
+              <div class="form-group">
+                <label class="form-label"><%= emailF.label || 'Email Address' %> <% if(emailF.is_required){ %> *<% } %></label>
+                <input type="email" name="email" class="form-control"
+                       placeholder="<%= emailF.placeholder || 'your@email.com' %>"
+                       <%= emailF.is_required ? 'required' : '' %>
+                       value="<%= typeof formData !== 'undefined' && formData.email ? formData.email : '' %>" />
+              </div>
+              <% } %>
+
+              <% if (expertF.is_enabled && locals.experts && experts.length) { %>
+              <div class="form-group">
+                <label class="form-label"><%= expertF.label || 'Select Expert' %></label>
+                <select name="expert_id" class="form-control" id="expert-select">
+                  <option value="">Any available expert</option>
+                  <% experts.forEach(function(e){ %>
+                    <option value="<%= e.id %>" <%= (typeof formData !== 'undefined' && formData.expert_id == e.id) ? 'selected' : '' %>>
+                      <%= e.name %> — <%= e.designation %>
+                    </option>
+                  <% }); %>
+                </select>
+              </div>
+              <% } %>
+
+              <% if (serviceF.is_enabled && locals.services && services.length) { %>
+              <div class="form-group">
+                <label class="form-label"><%= serviceF.label || 'Service Required' %></label>
+                <select name="service_id" class="form-control">
+                  <option value="">Select a service (optional)</option>
+                  <% services.forEach(function(s){ %>
+                    <option value="<%= s.id %>" <%= (typeof formData !== 'undefined' && formData.service_id == s.id) ? 'selected' : '' %>>
+                      <%= s.name %>
+                    </option>
+                  <% }); %>
+                </select>
+              </div>
+              <% } %>
+
+              <% if (msgF.is_enabled) { %>
+              <div class="form-group">
+                <label class="form-label"><%= msgF.label || 'Brief Description' %></label>
+                <textarea name="message" class="form-control" rows="4"
+                          placeholder="<%= msgF.placeholder || 'Describe your query or business situation…' %>"><%= typeof formData !== 'undefined' && formData.message ? formData.message : '' %></textarea>
+              </div>
+              <% } %>
+
+              <button type="submit" class="btn btn-primary btn-full btn-lg" id="otp-btn">
+                <i class="fas fa-paper-plane"></i> Send OTP
+              </button>
+            </form>
+
+            <p style="text-align:center;font-size:12px;color:var(--text-light);margin-top:12px">
+              <i class="fas fa-lock"></i> 100% confidential. No spam, ever.
+            </p>
+          <% } %>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

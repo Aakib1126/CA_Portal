@@ -1,0 +1,433 @@
+<%- include('partials/header', { title }) %>
+<%- include('partials/navbar') %>
+
+<div class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="/">Home</a><i class="fas fa-chevron-right"></i> Cart</div>
+    <h1>Your Cart</h1>
+    <p>Review your selected services before proceeding to checkout.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+
+    <!-- Loading -->
+    <div id="cart-loading" class="cart-state-box">
+      <i class="fas fa-spinner fa-spin" style="font-size:32px;color:var(--blue)"></i>
+      <p style="margin-top:12px;color:var(--text-muted)">Loading your cart…</p>
+    </div>
+
+    <!-- Empty / Not logged in -->
+    <div id="cart-empty" class="cart-state-box" style="display:none">
+      <i class="fas fa-cart-shopping cart-empty-icon"></i>
+      <div id="cart-empty-guest" style="display:none">
+        <h2 class="cart-empty-title">Login to view your cart</h2>
+        <p class="cart-empty-sub">Please login or create an account to add services and place orders.</p>
+        <div class="cart-empty-btns">
+          <a href="/login?next=/cart" class="btn btn-primary btn-lg"><i class="fas fa-sign-in-alt"></i> Login</a>
+          <a href="/signup?next=/cart" class="btn btn-outline btn-lg"><i class="fas fa-user-plus"></i> Create Account</a>
+        </div>
+      </div>
+      <div id="cart-empty-loggedin" style="display:none">
+        <h2 class="cart-empty-title" style="color:var(--text-muted)">Your cart is empty</h2>
+        <p class="cart-empty-sub">Browse our services and add them to your cart.</p>
+        <a href="/services" class="btn btn-primary btn-lg">Browse Services <i class="fas fa-arrow-right"></i></a>
+      </div>
+    </div>
+
+    <!-- Cart content -->
+    <div id="cart-content" style="display:none">
+      <div class="cart-grid">
+
+        <!-- Items column -->
+        <div class="cart-items-col">
+          <div id="cart-items"></div>
+        </div>
+
+        <!-- Summary column -->
+        <div class="cart-summary-col">
+          <div class="info-card cart-summary-card">
+            <h3 class="summary-heading">
+              <i class="fas fa-receipt"></i> Order Summary
+            </h3>
+
+            <div class="summary-lines">
+              <div class="summary-line">
+                <span>Subtotal</span><span id="sum-subtotal">₹0</span>
+              </div>
+              <div class="summary-line summary-line--sm">
+                <span>CGST (9%)</span><span id="sum-cgst">₹0</span>
+              </div>
+              <div class="summary-line summary-line--sm">
+                <span>SGST (9%)</span><span id="sum-sgst">₹0</span>
+              </div>
+              <div class="summary-sep"></div>
+              <div class="summary-line summary-line--grand">
+                <span>Grand Total</span><span id="sum-grand">₹0</span>
+              </div>
+              <p class="summary-gst-note">Inclusive of 18% GST</p>
+            </div>
+
+            <button onclick="proceedToCheckout()" class="btn btn-primary btn-full summary-checkout-btn">
+              <i class="fas fa-lock"></i> Proceed to Checkout
+            </button>
+            <a href="/services" class="btn btn-outline btn-full summary-add-btn">
+              <i class="fas fa-plus"></i> Add More Services
+            </a>
+
+            <div class="summary-trust">
+              <div class="trust-row"><i class="fas fa-shield-halved"></i> Secure Payment</div>
+              <div class="trust-row"><i class="fas fa-user-check"></i> Dedicated CA/CS</div>
+              <div class="trust-row"><i class="fas fa-rotate-left"></i> Money-back Guarantee</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<style>
+/* ═══ Cart layout ══════════════════════════════════════════ */
+.cart-state-box { text-align: center; padding: 60px 20px; }
+.cart-empty-icon { font-size: 56px; color: var(--border); display: block; margin-bottom: 20px; }
+.cart-empty-title { font-size: 1.3rem; margin-bottom: 8px; }
+.cart-empty-sub   { color: var(--text-muted); font-size: 14px; margin-bottom: 24px; }
+.cart-empty-btns  { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+/* Mobile-first: single column */
+.cart-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+/* Desktop: two-column grid */
+@media (min-width: 1024px) {
+  .cart-grid {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 32px;
+    align-items: start;
+  }
+  /* On desktop show items first, summary second (natural DOM order) */
+  .cart-summary-col { position: sticky; top: 84px; }
+}
+
+/* ═══ Cart item ════════════════════════════════════════════ */
+.cart-item {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 14px;
+  transition: border-color .2s, box-shadow .2s;
+  /* Mobile: single-column grid — top row + bottom controls row */
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+.cart-item:hover { border-color: var(--blue); box-shadow: 0 4px 16px rgba(26,60,143,.08); }
+
+/* Desktop: main content left, controls right */
+@media (min-width: 640px) {
+  .cart-item {
+    grid-template-columns: 1fr auto;
+    gap: 16px;
+    align-items: center;
+  }
+}
+
+/* Top row: icon + text body */
+.ci-main {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.cart-icon-box {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: var(--blue-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 20px;
+  color: var(--blue);
+  overflow: hidden;
+}
+@media (min-width: 480px) {
+  .cart-icon-box { width: 54px; height: 54px; font-size: 22px; }
+}
+
+.ci-body { flex: 1; min-width: 0; }
+.ci-name  { font-weight: 700; font-size: 15px; color: var(--text-dark); margin-bottom: 3px; word-break: break-word; }
+.ci-state { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
+.ci-price { font-size: 13px; font-weight: 700; color: var(--blue); margin-bottom: 5px; }
+
+.ci-gst {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 5px;
+}
+.ci-total { font-size: 13px; font-weight: 600; color: var(--text-dark); }
+
+/* Bottom controls row — mobile: full-width bar below content */
+.ci-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 12px;
+  margin-top: 12px;
+  border-top: 1px dashed var(--border);
+}
+/* Desktop: vertical stack aligned to the right */
+@media (min-width: 640px) {
+  .ci-controls {
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: flex-start;
+    gap: 10px;
+    padding-top: 0;
+    margin-top: 0;
+    border-top: none;
+    align-self: center;
+  }
+}
+
+/* Qty stepper */
+.qty-group { display: flex; align-items: center; gap: 8px; }
+.qty-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: #fff;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color .15s, color .15s, background .15s;
+  line-height: 1;
+  user-select: none;
+}
+.qty-btn:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-bg); }
+.qty-val { font-weight: 700; font-size: 14px; min-width: 22px; text-align: center; }
+
+.remove-btn {
+  background: none;
+  border: none;
+  color: #f87171;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  transition: color .15s;
+}
+.remove-btn:hover { color: #dc2626; }
+
+/* ═══ Summary card ═════════════════════════════════════════ */
+.cart-summary-card { border-top: 4px solid var(--blue); }
+
+.summary-heading {
+  font-size: 1rem;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-dark);
+}
+.summary-heading i { color: var(--blue); }
+
+.summary-lines { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+.summary-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  color: var(--text-med);
+}
+.summary-line--sm    { font-size: 13px; color: var(--text-muted); }
+.summary-line--grand { font-size: 1.1rem; font-weight: 800; color: var(--blue); }
+.summary-sep   { height: 1px; background: var(--border); margin: 2px 0; }
+.summary-gst-note { font-size: 11px; color: var(--text-muted); text-align: right; }
+
+.summary-checkout-btn { margin-bottom: 10px; }
+.summary-add-btn      { font-size: 13px; }
+
+.summary-trust {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.trust-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-med);
+}
+.trust-row i { color: var(--green); width: 14px; text-align: center; flex-shrink: 0; }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script>
+function fmt(n, currency) {
+  const cur = currency || CurrencyManager.get();
+  const sym = CurrencyManager.symbol(cur);
+  const val = Number(n);
+  if (cur === 'INR') return sym + val.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2});
+  return sym + val.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+async function loadCart() {
+  try {
+    const { data: me } = await axios.get('/api/client/me').catch(() => ({ data: { ok: false } }));
+
+    if (me.ok) {
+      try {
+        const pending = sessionStorage.getItem('pendingCartItem');
+        if (pending) {
+          sessionStorage.removeItem('pendingCartItem');
+          await axios.post('/api/cart/add', JSON.parse(pending)).catch(() => {});
+        }
+      } catch(e) {}
+    }
+
+    const { data: res } = await axios.get('/api/cart');
+    document.getElementById('cart-loading').style.display = 'none';
+
+    if (!res.data || !res.data.length) {
+      document.getElementById('cart-content').style.display = 'none';
+      document.getElementById('cart-empty').style.display = 'block';
+      document.getElementById(me.ok ? 'cart-empty-loggedin' : 'cart-empty-guest').style.display = 'block';
+      return;
+    }
+    document.getElementById('cart-empty').style.display = 'none';
+    document.getElementById('cart-content').style.display = 'block';
+    renderItems(res.data);
+  } catch(e) {
+    document.getElementById('cart-loading').innerHTML = '<p style="color:#f87171">Failed to load cart. Please refresh.</p>';
+  }
+}
+
+async function proceedToCheckout() {
+  try {
+    const { data } = await axios.get('/api/client/me');
+    window.location = data.ok ? '/checkout' : '/login?next=/checkout';
+  } catch {
+    window.location = '/login?next=/checkout';
+  }
+}
+
+function renderItems(items) {
+  const fallbackIcons = ['fas fa-building','fas fa-file-invoice','fas fa-shield-halved','fas fa-trademark','fas fa-calculator','fas fa-gavel'];
+  let subtotal = 0;
+  const isINR = (items[0]?.currency || 'INR') === 'INR';
+
+  document.getElementById('cart-items').innerHTML = items.map((item, i) => {
+    const cur  = item.currency || 'INR';
+    const sub  = item.price * item.quantity;
+    const cgst = cur === 'INR' ? sub * 0.09 : 0;
+    const sgst = cur === 'INR' ? sub * 0.09 : 0;
+    const tot  = sub + cgst + sgst;
+    subtotal  += sub;
+
+    const isPkg = item.item_type === 'package';
+    const iconHtml = item.image
+      ? `<img src="${item.image}" alt="" style="width:100%;height:100%;object-fit:cover"/>`
+      : `<i class="${item.icon || (isPkg ? 'fas fa-box' : fallbackIcons[i % fallbackIcons.length])}"></i>`;
+
+    const pkgBadge = isPkg
+      ? `<span style="display:inline-block;background:#eff6ff;color:#1a3c8f;font-size:10px;font-weight:700;padding:1px 8px;border-radius:99px;margin-right:6px;vertical-align:middle">Package</span>`
+      : '';
+    const remarksHtml = isPkg && item.remarks
+      ? `<div style="font-size:11px;color:var(--text-muted);margin:4px 0 2px"><i class="fas fa-layer-group" style="color:var(--blue);margin-right:4px"></i>Includes: ${item.remarks}</div>`
+      : '';
+
+    return `
+    <div class="cart-item" id="cart-item-${item.id}">
+      <div class="ci-main">
+        <div class="cart-icon-box">${iconHtml}</div>
+        <div class="ci-body">
+          <div class="ci-name">${pkgBadge}${item.service_name}</div>
+          <div class="ci-state"><i class="fas fa-map-marker-alt" style="color:var(--blue);margin-right:3px"></i>${item.state_name}</div>
+          ${remarksHtml}
+          <div class="ci-price">${fmt(item.price, cur)} / ${isPkg ? 'package' : 'service'}</div>
+          ${cur === 'INR' ? `<div class="ci-gst">
+            <span>CGST 9%: ${fmt(cgst, cur)}</span>
+            <span>SGST 9%: ${fmt(sgst, cur)}</span>
+          </div>` : ''}
+          <div class="ci-total">Item Total: ${fmt(tot, cur)}</div>
+        </div>
+      </div>
+      <div class="ci-controls">
+        <div class="qty-group">
+          <button class="qty-btn" onclick="updateQty(${item.id}, ${item.quantity - 1})">&#8722;</button>
+          <span class="qty-val">${item.quantity}</span>
+          <button class="qty-btn" onclick="updateQty(${item.id}, ${item.quantity + 1})">&#43;</button>
+        </div>
+        <button class="remove-btn" onclick="removeItem(${item.id})">
+          <i class="fas fa-trash"></i> Remove
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+
+  const firstCur  = items[0]?.currency || 'INR';
+  const cgstTotal = firstCur === 'INR' ? subtotal * 0.09 : 0;
+  const sgstTotal = firstCur === 'INR' ? subtotal * 0.09 : 0;
+  const grand     = subtotal + cgstTotal + sgstTotal;
+  document.getElementById('sum-subtotal').textContent = fmt(subtotal, firstCur);
+  document.getElementById('sum-cgst').textContent     = fmt(cgstTotal, firstCur);
+  document.getElementById('sum-sgst').textContent     = fmt(sgstTotal, firstCur);
+  document.getElementById('sum-grand').textContent    = fmt(grand, firstCur);
+  // Hide GST rows for non-INR
+  document.querySelectorAll('.summary-line--sm').forEach(el => {
+    el.style.display = firstCur === 'INR' ? '' : 'none';
+  });
+  document.querySelector('.summary-gst-note').style.display = firstCur === 'INR' ? '' : 'none';
+}
+
+async function updateQty(id, qty) {
+  if (qty < 1) return removeItem(id);
+  await axios.put(`/api/cart/${id}`, { quantity: qty });
+  loadCart();
+  updateCartCount();
+}
+
+async function removeItem(id) {
+  await axios.delete(`/api/cart/${id}`);
+  loadCart();
+  updateCartCount();
+}
+
+function updateCartCount() {
+  axios.get('/api/cart/count').then(({data}) => {
+    const b  = document.getElementById('cart-count-badge');
+    const mb = document.getElementById('mob-cart-badge');
+    if (b)  { b.textContent  = data.count; b.style.display  = data.count > 0 ? 'flex'        : 'none'; }
+    if (mb) { mb.textContent = data.count; mb.style.display = data.count > 0 ? 'inline-flex' : 'none'; }
+  });
+}
+
+loadCart();
+</script>
+
+<%- include('partials/footer') %>

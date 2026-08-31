@@ -1,0 +1,161 @@
+<%- include('partials/header', { title }) %>
+<%- include('partials/navbar') %>
+
+<div class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="/">Home</a><i class="fas fa-chevron-right"></i> Blog</div>
+    <h1>MFiling Blog</h1>
+    <p>Expert articles, guides, and updates on business registration, compliance, GST, and taxation in India.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+
+    <!-- ── Filters ───────────────────────────────────────── -->
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:32px" data-aos="fade-up">
+
+      <!-- Search -->
+      <div style="position:relative;flex:1;min-width:220px;max-width:340px">
+        <i class="fas fa-search" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:13px;pointer-events:none"></i>
+        <input type="text" id="blog-search" placeholder="Search articles…"
+          style="width:100%;padding:10px 12px 10px 36px;border:1px solid var(--border);border-radius:8px;font-size:13px;font-family:'Poppins',sans-serif;outline:none;transition:.2s"
+          oninput="filterBlogs()" onfocus="this.style.borderColor='var(--blue)'" onblur="this.style.borderColor='var(--border)'"/>
+      </div>
+
+      <!-- Category tabs -->
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+        <button class="blog-filter-btn active" data-cat="" onclick="setCategory(this,'')">All</button>
+        <% (locals.cats||[]).forEach(function(c){ %>
+        <button class="blog-filter-btn" data-cat="<%= c %>" onclick="setCategory(this,'<%= c %>')"><%= c %></button>
+        <% }); %>
+      </div>
+    </div>
+
+    <!-- ── Grid ─────────────────────────────────────────── -->
+    <div class="grid-3" id="blog-grid">
+      <% if(posts.length){ %>
+      <% posts.forEach(function(post,i){ %>
+      <div class="blog-card" data-aos="fade-up" data-aos-delay="<%= (i%3)*80 %>"
+           data-title="<%= (post.title||'').toLowerCase() %>"
+           data-excerpt="<%= (post.excerpt||'').toLowerCase() %>"
+           data-cat="<%= post.category_tag||'' %>">
+        <div class="blog-thumb" style="background:var(--blue-bg)">
+          <% if(post.image){ %>
+          <img src="<%= post.image %>" alt="<%= post.title %>" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block"/>
+          <% } else { %>
+          <% const icons=['fas fa-building','fas fa-file-invoice','fas fa-shield-halved','fas fa-trademark','fas fa-calculator','fas fa-gavel']; %>
+          <i class="<%= icons[i%icons.length] %>" style="color:var(--blue)"></i>
+          <% } %>
+        </div>
+        <div class="blog-body">
+          <% if(post.category_tag){ %><span class="blog-tag"><%= post.category_tag %></span><% } %>
+          <h3><%= post.title %></h3>
+          <p><%= (post.excerpt||'').substring(0,120) %>…</p>
+          <div class="blog-meta mb-16">
+            <i class="fas fa-user"></i> <%= post.author %> &nbsp;·&nbsp;
+            <i class="fas fa-calendar"></i>
+            <%= new Date(post.published_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) %>
+          </div>
+          <a href="/blog/<%= post.slug %>" class="blog-link">Read More <i class="fas fa-arrow-right"></i></a>
+        </div>
+      </div>
+      <% }); %>
+      <% } %>
+    </div>
+
+    <!-- Empty state (shown by JS when no results) -->
+    <div id="blog-empty" style="display:none;text-align:center;padding:80px 20px;color:var(--text-muted)">
+      <i class="fas fa-search" style="font-size:48px;opacity:.3;margin-bottom:16px;display:block"></i>
+      <h3>No articles found</h3>
+      <p>Try a different search term or category.</p>
+    </div>
+
+    <% if(!posts.length){ %>
+    <div style="text-align:center;padding:80px 20px;color:var(--text-muted)">
+      <i class="fas fa-newspaper" style="font-size:48px;opacity:.3;margin-bottom:16px;display:block"></i>
+      <h3>Blog posts coming soon!</h3>
+      <p>We are preparing expert articles on GST, company registration, and compliance.</p>
+    </div>
+    <% } %>
+
+    <!-- Newsletter CTA -->
+    <div style="background:var(--blue-bg);border-radius:var(--radius-lg);padding:48px;text-align:center;margin-top:60px" data-aos="fade-up">
+      <h2 style="font-size:1.6rem;color:var(--blue);margin-bottom:10px">Stay Updated with Compliance News</h2>
+      <p style="margin-bottom:24px">Get the latest GST updates, tax deadlines, and compliance alerts straight to your inbox.</p>
+      <div style="display:flex;max-width:460px;margin:0 auto;gap:10px">
+        <input type="email" id="nl-email" class="form-control" placeholder="Enter your email address" style="flex:1"/>
+        <button id="nl-btn" class="btn btn-blue" onclick="nlSubscribe()" style="white-space:nowrap">Subscribe</button>
+      </div>
+      <div id="nl-msg" style="margin-top:12px;font-size:13.5px;display:none"></div>
+    </div>
+
+    <script>
+    async function nlSubscribe(){
+      var email = document.getElementById('nl-email').value.trim();
+      var btn   = document.getElementById('nl-btn');
+      var msg   = document.getElementById('nl-msg');
+      if(!email){ msg.style.display='block'; msg.style.color='#dc2626'; msg.textContent='Please enter your email address.'; return; }
+      btn.disabled=true; btn.textContent='Subscribing…';
+      try{
+        var res  = await fetch('/api/newsletter/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email})});
+        var data = await res.json();
+        msg.style.display='block';
+        if(data.success){
+          msg.style.color='#16a34a';
+          msg.textContent='✓ '+data.message;
+          document.getElementById('nl-email').value='';
+          btn.textContent='Subscribed!';
+        } else {
+          msg.style.color='#dc2626';
+          msg.textContent=data.message;
+          btn.disabled=false; btn.textContent='Subscribe';
+        }
+      }catch(e){
+        msg.style.display='block'; msg.style.color='#dc2626'; msg.textContent='Something went wrong. Please try again.';
+        btn.disabled=false; btn.textContent='Subscribe';
+      }
+    }
+    document.getElementById('nl-email').addEventListener('keydown',function(e){ if(e.key==='Enter') nlSubscribe(); });
+    </script>
+  </div>
+</section>
+
+<style>
+.blog-filter-btn{padding:7px 16px;border-radius:99px;border:1px solid var(--border);background:#fff;font-size:12px;font-weight:600;color:var(--text-muted);cursor:pointer;transition:.2s;font-family:'Poppins',sans-serif}
+.blog-filter-btn:hover{border-color:var(--blue);color:var(--blue)}
+.blog-filter-btn.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+</style>
+
+<script>
+var activeCat = '';
+
+function setCategory(btn, cat) {
+  activeCat = cat;
+  document.querySelectorAll('.blog-filter-btn').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+  filterBlogs();
+}
+
+function filterBlogs() {
+  var q = (document.getElementById('blog-search').value || '').toLowerCase().trim();
+  var cards = document.querySelectorAll('#blog-grid .blog-card');
+  var visible = 0;
+  cards.forEach(function(card) {
+    var title   = card.dataset.title   || '';
+    var excerpt = card.dataset.excerpt || '';
+    var cat     = card.dataset.cat     || '';
+    var matchSearch = !q || title.includes(q) || excerpt.includes(q);
+    var matchCat    = !activeCat || cat === activeCat;
+    if (matchSearch && matchCat) {
+      card.style.display = '';
+      visible++;
+    } else {
+      card.style.display = 'none';
+    }
+  });
+  document.getElementById('blog-empty').style.display = visible === 0 ? 'block' : 'none';
+}
+</script>
+
+<%- include('partials/footer') %>

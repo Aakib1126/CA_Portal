@@ -1,0 +1,290 @@
+<%- include('partials/header', { title }) %>
+<link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet">
+<style>
+  .ts-wrapper.single .ts-control{
+    border-radius:10px!important;
+    border:1.5px solid var(--border)!important;
+    font-size:13px!important;
+    font-family:'Poppins',
+    sans-serif!important;
+    padding:8px 14px!important;
+    cursor:pointer!important;transition:.2s!important}
+  .ts-wrapper.single .ts-control:hover,.ts-wrapper.single.focus .ts-control{border-color:var(--blue)!important;box-shadow:0 0 0 3px rgba(26,60,143,.08)!important}
+  .ts-dropdown{border-radius:12px!important;border:1.5px solid var(--border)!important;box-shadow:0 8px 24px rgba(0,0,0,.1)!important;font-family:'Poppins',sans-serif!important;font-size:13px!important;overflow:hidden!important;background:#fff!important}
+  .ts-dropdown .ts-dropdown-content{background:#fff!important}
+  .ts-dropdown .ts-dropdown-content{max-height:260px!important}
+  .ts-dropdown .option{padding:9px 14px!important;display:flex;align-items:center;gap:8px}
+  .ts-dropdown .option.active{background:var(--blue-bg)!important;color:var(--blue)!important}
+  .ts-dropdown .option.selected{background:var(--blue)!important;color:#fff!important}
+  .ts-wrapper .ts-control .item{font-weight:500}
+  .ts-wrapper .clear-button{color:var(--text-muted)!important;font-size:16px!important}
+  .filter-label{font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+</style>
+<%- include('partials/navbar') %>
+<% var _ss      = siteSettings || {}; %>
+<% var _subcats = locals.subcats || []; %>
+<% var _cats    = locals.cats    || []; %>
+
+<%
+  /* Flatten all services for JS data */
+  var _allSvcs = [];
+  _cats.forEach(function(cat){
+    var cd = grouped[cat.id]; if(!cd) return;
+    cd.subcatGroups.forEach(function(sub){
+      sub.items.forEach(function(s){ _allSvcs.push({id:String(s.id),name:s.name,cat_id:String(cat.id),sub_id:String(sub.id)}); });
+    });
+    cd.noSubItems.forEach(function(s){ _allSvcs.push({id:String(s.id),name:s.name,cat_id:String(cat.id),sub_id:''}); });
+  });
+%>
+
+<!-- Page Hero -->
+<div class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="/">Home</a><i class="fas fa-chevron-right"></i> Services</div>
+    <h1><%= _ss.svcp_title || 'Our Services' %></h1>
+    <p><%= _ss.svcp_subtitle || 'Complete business registration and compliance solutions for every stage of your business journey.' %></p>
+  </div>
+</div>
+
+<!-- Filter Bar -->
+<div style="background:#fff;border-bottom:1px solid var(--border);position:sticky;top:72px;z-index:200;box-shadow:0 2px 12px rgba(0,0,0,.06)">
+  <div class="container" style="padding:14px 0">
+    <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end">
+
+      <!-- Category -->
+      <div style="flex:1;min-width:160px">
+        <div class="filter-label" ><i class="fas fa-folder" style="color:var(--blue);margin-right:4px"></i>Category</div>
+        <select id="filter-cat" >
+          <option value="">All Categories</option>
+          <% _cats.forEach(function(cat){ %>
+          <option value="<%= cat.id %>"><%= cat.name %></option>
+          <% }); %>
+        </select>
+      </div>
+
+      <!-- Subcategory -->
+      <div style="flex:1;min-width:160px">
+        <div class="filter-label"><i class="fas fa-sitemap" style="color:var(--blue);margin-right:4px"></i>Subcategory</div>
+        <select id="filter-sub">
+          <option value="">All Subcategories</option>
+          <% _subcats.forEach(function(sub){ %>
+          <option value="<%= sub.id %>" data-cat="<%= sub.category_id %>"><%= sub.name %></option>
+          <% }); %>
+        </select>
+      </div>
+
+      <!-- Service -->
+      <div style="flex:1;min-width:160px">
+        <div class="filter-label"><i class="fas fa-briefcase" style="color:var(--blue);margin-right:4px"></i>Service</div>
+        <select id="filter-svc">
+          <option value="">All Services</option>
+          <% _allSvcs.forEach(function(s){ %>
+          <option value="<%= s.id %>"><%= s.name %></option>
+          <% }); %>
+        </select>
+      </div>
+
+      <!-- Clear + count -->
+      <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;padding-bottom:1px">
+        <div class="filter-label" style="visibility:hidden">.</div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <button id="clear-btn" onclick="clearFilters()" style="display:none;background:none;border:1.5px solid #e2e8f0;border-radius:10px;padding:8px 14px;font-size:12px;font-weight:600;color:var(--text-muted);cursor:pointer;font-family:'Poppins',sans-serif;transition:.15s;white-space:nowrap" onmouseenter="this.style.borderColor='#dc2626';this.style.color='#dc2626'" onmouseleave="this.style.borderColor='#e2e8f0';this.style.color='var(--text-muted)'">
+            <i class="fas fa-times me-1"></i>Clear
+          </button>
+          <span id="filter-count" style="font-size:12px;font-weight:600;color:var(--blue);background:var(--blue-bg);padding:5px 12px;border-radius:99px;display:none;white-space:nowrap"></span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Services -->
+<section class="section">
+  <div class="container">
+    <% cats.forEach(function(cat){ %>
+    <%
+      var catData = grouped[cat.id];
+      var hasAny  = catData && (
+        catData.subcatGroups.some(function(sg){ return sg.items.length > 0; }) ||
+        catData.noSubItems.length > 0
+      );
+    %>
+    <% if (hasAny) { %>
+    <div class="svc-cat-section mb-24" data-cat="<%= cat.id %>" style="scroll-margin-top:150px">
+
+      <!-- Category Header -->
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:28px;padding-bottom:16px;border-bottom:2px solid var(--border)">
+        <div style="background:<%= cat.color %>20;width:48px;height:48px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <i class="<%= cat.icon %>" style="color:<%= cat.color %>;font-size:20px"></i>
+        </div>
+        <div>
+          <h2 style="font-size:1.4rem;color:var(--text-dark);margin:0"><%= cat.name %></h2>
+          <p style="margin:0;font-size:13px;color:var(--text-light)"><%= cat.description %></p>
+        </div>
+      </div>
+
+      <!-- Subcategory groups -->
+      <% catData.subcatGroups.forEach(function(sub){ %>
+      <% if (sub.items.length) { %>
+      <div class="svc-sub-section" data-sub="<%= sub.id %>" style="margin-bottom:36px">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px">
+          <div style="height:3px;width:18px;background:<%= cat.color %>;border-radius:2px;flex-shrink:0"></div>
+          <h3 style="font-size:.95rem;font-weight:700;color:var(--text-dark);margin:0;text-transform:uppercase;letter-spacing:.4px"><%= sub.name %></h3>
+          <div style="flex:1;height:1px;background:var(--border)"></div>
+          <span style="font-size:11px;color:var(--text-muted);flex-shrink:0"><%= sub.items.length %> service<%= sub.items.length !== 1 ? 's' : '' %></span>
+        </div>
+        <div class="grid-3">
+          <% sub.items.forEach(function(svc,i){ %>
+          <div class="service-card svc-item" data-id="<%= svc.id %>" data-cat="<%= cat.id %>" data-sub="<%= sub.id %>" data-aos="fade-up" data-aos-delay="<%= (i%3)*60 %>">
+            <div class="service-icon" style="background:<%= cat.color %>15"><i class="<%= svc.icon %>" style="color:<%= cat.color %>"></i></div>
+            <h3><%= svc.name %></h3>
+            <p><%= svc.short_desc %></p>
+            <div class="service-footer">
+              <div class="service-price"><span data-price-inr="<%= svc.price %>" data-price-usd="<%= svc.price_usd||'' %>" data-price-eur="<%= svc.price_eur||'' %>">₹<%= Number(svc.price).toLocaleString('en-IN') %></span><small> onwards</small></div>
+              <a href="/services/<%= svc.slug %>" class="service-link">Details <i class="fas fa-arrow-right"></i></a>
+            </div>
+          </div>
+          <% }); %>
+        </div>
+      </div>
+      <% } %>
+      <% }); %>
+
+      <!-- Services with no subcategory -->
+      <% if (catData.noSubItems.length) { %>
+      <div class="svc-sub-section" data-sub="" style="margin-bottom:36px">
+        <div class="grid-3">
+          <% catData.noSubItems.forEach(function(svc,i){ %>
+          <div class="service-card svc-item" data-id="<%= svc.id %>" data-cat="<%= cat.id %>" data-sub="" data-aos="fade-up" data-aos-delay="<%= (i%3)*60 %>">
+            <div class="service-icon" style="background:<%= cat.color %>15"><i class="<%= svc.icon %>" style="color:<%= cat.color %>"></i></div>
+            <h3><%= svc.name %></h3>
+            <p><%= svc.short_desc %></p>
+            <div class="service-footer">
+              <div class="service-price"><span data-price-inr="<%= svc.price %>" data-price-usd="<%= svc.price_usd||'' %>" data-price-eur="<%= svc.price_eur||'' %>">₹<%= Number(svc.price).toLocaleString('en-IN') %></span><small> onwards</small></div>
+              <a href="/services/<%= svc.slug %>" class="service-link">Details <i class="fas fa-arrow-right"></i></a>
+            </div>
+          </div>
+          <% }); %>
+        </div>
+      </div>
+      <% } %>
+
+    </div>
+    <% } %>
+    <% }); %>
+
+    <!-- Empty state -->
+    <div id="svc-empty" style="display:none;text-align:center;padding:80px 20px">
+      <i class="fas fa-search" style="font-size:2.5rem;color:var(--text-muted);margin-bottom:16px;display:block"></i>
+      <p style="color:var(--text-muted);font-size:15px;margin-bottom:16px">No services match your filter.</p>
+      <button onclick="clearFilters()" style="background:var(--blue);color:#fff;border:none;border-radius:10px;padding:10px 24px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Poppins',sans-serif">
+        <i class="fas fa-times me-1"></i>Clear Filters
+      </button>
+    </div>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
+<script>
+var ALL_CATS    = <%- JSON.stringify(_cats.map(function(c){    return {id:String(c.id),    name:c.name,    color:c.color};             })) %>;
+var ALL_SUBCATS = <%- JSON.stringify(_subcats.map(function(s){ return {id:String(s.id),    name:s.name,    cat_id:String(s.category_id)}; })) %>;
+var ALL_SVCS    = <%- JSON.stringify(_allSvcs) %>;
+
+var tscat, tssub, tssvc;
+
+var TS_BASE = { allowEmptyOption: true, plugins: ['clear_button'], maxOptions: 600 };
+
+document.addEventListener('DOMContentLoaded', function(){
+
+  tscat = new TomSelect('#filter-cat', Object.assign({}, TS_BASE, {
+    placeholder: 'All Categories',
+    onChange: onCatChange,
+  }));
+
+  tssub = new TomSelect('#filter-sub', Object.assign({}, TS_BASE, {
+    placeholder: 'All Subcategories',
+    onChange: onSubChange,
+  }));
+
+  tssvc = new TomSelect('#filter-svc', Object.assign({}, TS_BASE, {
+    placeholder: 'Search or select a service…',
+    onChange: applyFilters,
+  }));
+
+});
+
+function onCatChange(val) {
+  /* rebuild subcategory options */
+  tssub.clearOptions();
+  tssub.addOption({value:'', text:'All Subcategories'});
+  ALL_SUBCATS.filter(function(s){ return !val || s.cat_id === val; }).forEach(function(s){
+    tssub.addOption({value:s.id, text:s.name});
+  });
+  tssub.setValue('', true);
+  updateSvcOptions(val, '');
+}
+
+function onSubChange(val) {
+  updateSvcOptions(tscat.getValue(), val);
+}
+
+function updateSvcOptions(catId, subId) {
+  tssvc.clearOptions();
+  tssvc.addOption({value:'', text:'All Services'});
+  ALL_SVCS.filter(function(s){
+    return (!catId || s.cat_id === catId) && (!subId || s.sub_id === subId);
+  }).forEach(function(s){ tssvc.addOption({value:s.id, text:s.name}); });
+  tssvc.setValue('', true);
+  applyFilters();
+}
+
+function applyFilters() {
+  var catId = tscat ? tscat.getValue() : '';
+  var subId = tssub ? tssub.getValue() : '';
+  var svcId = tssvc ? tssvc.getValue() : '';
+  var total = 0, visible = 0;
+
+  document.querySelectorAll('.svc-item').forEach(function(card) {
+    total++;
+    var show = (!catId || card.dataset.cat === catId)
+            && (!subId || card.dataset.sub === subId)
+            && (!svcId || card.dataset.id  === svcId);
+    card.style.display = show ? '' : 'none';
+    if (show) visible++;
+  });
+
+  document.querySelectorAll('.svc-sub-section').forEach(function(sec) {
+    var v = Array.from(sec.querySelectorAll('.svc-item')).some(function(c){ return c.style.display !== 'none'; });
+    sec.style.display = v ? '' : 'none';
+  });
+  document.querySelectorAll('.svc-cat-section').forEach(function(sec) {
+    var v = Array.from(sec.querySelectorAll('.svc-item')).some(function(c){ return c.style.display !== 'none'; });
+    sec.style.display = v ? '' : 'none';
+  });
+
+  document.getElementById('svc-empty').style.display = visible === 0 ? '' : 'none';
+
+  var isFiltered = catId || subId || svcId;
+  var countEl = document.getElementById('filter-count');
+  var clearEl = document.getElementById('clear-btn');
+  countEl.textContent = visible + ' result' + (visible !== 1 ? 's' : '');
+  countEl.style.display = isFiltered ? '' : 'none';
+  clearEl.style.display  = isFiltered ? '' : 'none';
+}
+
+function clearFilters() {
+  tscat.setValue('', true);
+  tssub.clearOptions();
+  tssub.addOption({value:'', text:'All Subcategories'});
+  ALL_SUBCATS.forEach(function(s){ tssub.addOption({value:s.id, text:s.name}); });
+  tssub.setValue('', true);
+  tssvc.clearOptions();
+  tssvc.addOption({value:'', text:'All Services'});
+  ALL_SVCS.forEach(function(s){ tssvc.addOption({value:s.id, text:s.name}); });
+  tssvc.setValue('', true);
+  applyFilters();
+}
+</script>
+
+<%- include('partials/footer') %>

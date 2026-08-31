@@ -1,0 +1,137 @@
+<%- include('partials/header', { title }) %>
+<%- include('partials/navbar') %>
+
+<style>
+/* ✅ Blog Layout Grid */
+.blog-grid {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 48px;
+  align-items: start;
+}
+
+/* 📱 Mobile */
+@media (max-width: 768px) {
+  .blog-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+</style>
+
+<div class="page-hero">
+  <div class="container">
+    <div class="breadcrumb">
+      <a href="/">Home</a><i class="fas fa-chevron-right"></i>
+      <a href="/blog">Blog</a><i class="fas fa-chevron-right"></i>
+      <%= post.category_tag %>
+    </div>
+
+    <h1 style="max-width:800px"><%= post.title %></h1>
+
+    <div class="blog-meta" style="margin-top:16px;font-size:.95rem">
+      <i class="fas fa-user"></i> <%= post.author %> &nbsp;·&nbsp;
+      <i class="fas fa-calendar"></i>
+      <%= new Date(post.published_at).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}) %>
+      &nbsp;·&nbsp;
+      <span class="blog-tag"><%= post.category_tag %></span>
+    </div>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+
+    <div class="blog-grid">
+
+      <!-- ── Article ── -->
+      <article>
+        <% if(post.image){ %>
+        <img src="<%= post.image %>" alt="<%= post.title %>"
+             style="width:100%;max-height:380px;object-fit:cover;border-radius:var(--radius-lg);margin-bottom:32px;display:block"/>
+        <% } %>
+
+        <% if(post.excerpt){ %>
+        <p style="font-size:1.15rem;color:var(--text-light);border-left:4px solid var(--blue);padding-left:20px;margin-bottom:32px;line-height:1.7">
+          <%= post.excerpt %>
+        </p>
+        <% } %>
+
+        <div class="blog-content" style="line-height:1.85;color:var(--text)">
+          <% if(post.content){ %>
+            <%- post.content.replace(/\n/g,'<br>') %>
+          <% } else { %>
+            <p style="color:var(--text-light)">Full article content coming soon.</p>
+          <% } %>
+        </div>
+
+        <!-- Share -->
+        <div style="margin-top:48px;padding-top:24px;border-top:1px solid var(--border)">
+          <p style="font-weight:600;margin-bottom:12px">Share this article</p>
+
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <a href="https://wa.me/?text=<%= encodeURIComponent(post.title + ' ' + 'https://mfiling.com/blog/' + post.slug) %>"
+               target="_blank" class="btn btn-outline btn-sm">
+              <i class="fab fa-whatsapp"></i> WhatsApp
+            </a>
+
+            <a href="https://www.linkedin.com/sharing/share-offsite/?url=<%= encodeURIComponent('https://mfiling.com/blog/' + post.slug) %>"
+               target="_blank" class="btn btn-outline btn-sm">
+              <i class="fab fa-linkedin-in"></i> LinkedIn
+            </a>
+
+            <a href="https://twitter.com/intent/tweet?text=<%= encodeURIComponent(post.title) %>&url=<%= encodeURIComponent('https://mfiling.com/blog/' + post.slug) %>"
+               target="_blank" class="btn btn-outline btn-sm">
+              <i class="fab fa-twitter"></i> Twitter
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <!-- ── Sidebar ── -->
+      <aside>
+
+        <!-- CTA -->
+        <div class="sidebar-card" style="background:var(--blue);color:#fff;border-radius:var(--radius-lg);padding:28px;margin-bottom:24px">
+          <h3 style="color:#fff;margin-bottom:10px">Need Expert Help?</h3>
+          <p style="opacity:.85;font-size:.9rem;margin-bottom:20px">
+            Talk to our CA/CS experts for personalised guidance.
+          </p>
+
+          <a href="/talk-to-lawyer" class="btn" style="background:#fff;color:var(--blue);width:100%;display:block;margin-bottom:10px">
+            Talk to Expert
+          </a>
+
+          <a href="tel:+918952006555" class="btn btn-outline btn-sm"
+             style="border-color:rgba(255,255,255,.4);color:#fff;width:100%;display:block">
+            +91 89520 06555
+          </a>
+        </div>
+
+        <!-- Related Posts -->
+        <% if(related.length){ %>
+        <div class="sidebar-card" style="background:var(--bg-alt);border-radius:var(--radius-lg);padding:24px">
+          <h4 style="margin-bottom:16px;font-size:1rem">Related Articles</h4>
+
+          <% related.forEach(function(r){ %>
+          <a href="/blog/<%= r.slug %>"
+             style="display:block;padding:12px 0;border-bottom:1px solid var(--border);text-decoration:none;color:var(--text)">
+            <span class="blog-tag" style="width:auto;font-size:.65rem;display:inline-block;margin-bottom:4px">
+              <%= r.category_tag %>
+            </span>
+            <p style="font-size:.88rem;font-weight:500;margin:0;line-height:1.4">
+              <%= r.title %>
+            </p>
+          </a>
+          <% }); %>
+        </div>
+        <% } %>
+
+      </aside>
+
+    </div>
+
+  </div>
+</section>
+
+<%- include('partials/footer') %>

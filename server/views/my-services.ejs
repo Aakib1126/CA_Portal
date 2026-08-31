@@ -1,0 +1,221 @@
+<%- include('partials/header', { title }) %>
+<%- include('partials/navbar') %>
+
+<div class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="/">Home</a><i class="fas fa-chevron-right"></i> My Services</div>
+    <h1>My Services</h1>
+    <p>Track all your purchased services and order status.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+
+    <!-- Profile Quick Info -->
+    <!-- <div style="display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--border);border-radius:14px;padding:18px 22px;margin-bottom:28px;box-shadow:0 2px 8px rgba(0,0,0,.04)">
+      <div style="width:52px;height:52px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;flex-shrink:0">
+        <%= (locals.authUser.name||'U')[0].toUpperCase() %>
+      </div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:700;font-size:16px;color:var(--text-dark)"><%= locals.authUser.name %></div>
+        <div style="font-size:13px;color:var(--text-muted)"><%= locals.authUser.email %></div>
+      </div>
+      <a href="/edit-profile" class="btn btn-outline btn-sm"><i class="fas fa-user-edit"></i> Edit Profile</a>
+    </div> -->
+
+    <% if (!orders || !orders.length) { %>
+    <!-- Empty state -->
+    <div style="text-align:center;padding:80px 20px">
+      <i class="fas fa-briefcase" style="font-size:60px;color:var(--border);display:block;margin-bottom:18px"></i>
+      <h2 style="color:var(--text-muted);font-size:1.4rem;margin-bottom:8px">No orders yet</h2>
+      <p style="color:var(--text-muted);margin-bottom:28px">Start exploring our services and place your first order.</p>
+      <a href="/services" class="btn btn-primary btn-lg">Browse Services <i class="fas fa-arrow-right"></i></a>
+    </div>
+    <% } else { %>
+
+    <!-- Stats bar -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:28px">
+      <%
+        var totalOrders  = orders.length;
+        var pendingCount = orders.filter(function(o){ return o.status==='pending'||o.status==='processing'; }).length;
+        var doneCount    = orders.filter(function(o){ return o.status==='completed'; }).length;
+      %>
+      <div class="info-card" style="text-align:center;padding:18px">
+        <div style="font-size:1.8rem;font-weight:800;color:var(--blue)"><%= totalOrders %></div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:2px">Total Orders</div>
+      </div>
+      <div class="info-card" style="text-align:center;padding:18px">
+        <div style="font-size:1.8rem;font-weight:800;color:var(--orange)"><%= pendingCount %></div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:2px">In Progress</div>
+      </div>
+      <div class="info-card" style="text-align:center;padding:18px">
+        <div style="font-size:1.8rem;font-weight:800;color:#059669"><%= doneCount %></div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:2px">Completed</div>
+      </div>
+    </div>
+
+    <!-- Orders list -->
+    <div style="display:flex;flex-direction:column;gap:16px">
+
+      <% orders.forEach(function(order){ %>
+     
+      <%
+        var statusColor = '#d97706'; var statusBg = '#fff7ed';
+        if (order.status === 'completed')  { statusColor = '#059669'; statusBg = '#f0fdf4'; }
+        if (order.status === 'cancelled')  { statusColor = '#dc2626'; statusBg = '#fef2f2'; }
+        if (order.status === 'processing') { statusColor = '#1a3c8f'; statusBg = '#eff6ff'; }
+        var statusIcon = 'fas fa-clock';
+        if (order.status === 'completed')  statusIcon = 'fas fa-circle-check';
+        if (order.status === 'cancelled')  statusIcon = 'fas fa-circle-xmark';
+        if (order.status === 'processing') statusIcon = 'fas fa-spinner';
+      %>
+      <div class="info-card" style="padding:20px 22px">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap">
+
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap">
+              <span style="font-size:12px;font-weight:700;color:var(--text-muted)">Order ID: <%= order.id %></span>
+              <!-- <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;background:<%= statusBg %>;color:<%= statusColor %>">
+                <i class="<%= statusIcon %>"></i> <%= order.status.charAt(0).toUpperCase() + order.status.slice(1) %>
+              </span> -->
+              <% if (order.transaction_id) { %>
+              <span style="font-size:11px;color:var(--text-muted);background:var(--bg-light);padding:2px 8px;border-radius:6px">TXN: <%= order.transaction_id %></span>
+              <% } %>
+            </div>
+
+            <!-- Services / packages list with per-item rating -->
+            <div style="margin-bottom:10px">
+              <% (order.serviceList||[]).forEach(function(svcName, idx){ %>
+              <%
+                var svcId   = order.serviceIds  && order.serviceIds[idx]  ? order.serviceIds[idx]  : null;
+                var pkgId   = order.packageIds  && order.packageIds[idx]  ? order.packageIds[idx]  : null;
+                var iType   = order.itemTypes   && order.itemTypes[idx]   ? order.itemTypes[idx]   : 'service';
+                var remarks = order.itemRemarks && order.itemRemarks[idx] ? order.itemRemarks[idx] : '';
+                var isPkg   = iType === 'package';
+                var myRating = isPkg ? (pkgRatedMap[pkgId] || 0) : (svcId ? (ratedMap[svcId] || 0) : 0);
+              %>
+              <div style="padding:8px 0;border-bottom:1px dashed var(--border)">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+                  <div style="display:flex;align-items:center;gap:7px;font-size:13.5px;color:var(--text-dark);min-width:0;flex:1">
+                    <% if (isPkg) { %>
+                    <i class="fas fa-box" style="color:var(--blue);font-size:10px;flex-shrink:0"></i>
+                    <% } else { %>
+                    <i class="fas fa-check" style="color:var(--blue);font-size:10px;flex-shrink:0"></i>
+                    <% } %>
+                    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><%= svcName %></span>
+                    <% if (isPkg) { %><span style="display:inline-block;background:#eff6ff;color:#1a3c8f;font-size:10px;font-weight:700;padding:0 7px;border-radius:99px;flex-shrink:0">Package</span><% } %>
+                  </div>
+                  <% if (isPkg && pkgId) { %>
+                    <% if (myRating > 0) { %>
+                    <div style="display:flex;gap:2px;flex-shrink:0">
+                      <% for(var st=1;st<=5;st++){ %><i class="fas fa-star rat-static <%= st<=myRating ? 'rat-on' : 'rat-off' %>"></i><% } %>
+                    </div>
+                    <% } else { %>
+                    <div class="pkg-rating" data-pkg="<%= pkgId %>" style="display:flex;gap:2px;flex-shrink:0">
+                      <% for(var st=1;st<=5;st++){ %><i class="rat-star fas fa-star"></i><% } %>
+                    </div>
+                    <% } %>
+                  <% } else if (!isPkg && svcId) { %>
+                    <% if (myRating > 0) { %>
+                    <div style="display:flex;gap:2px;flex-shrink:0">
+                      <% for(var st=1;st<=5;st++){ %><i class="fas fa-star rat-static <%= st<=myRating ? 'rat-on' : 'rat-off' %>"></i><% } %>
+                    </div>
+                    <% } else { %>
+                    <div class="svc-rating" data-svc="<%= svcId %>" style="display:flex;gap:2px;flex-shrink:0">
+                      <% for(var st=1;st<=5;st++){ %><i class="rat-star fas fa-star"></i><% } %>
+                    </div>
+                    <% } %>
+                  <% } %>
+                </div>
+                <% if (isPkg && remarks) { %>
+                <div style="font-size:11px;color:var(--text-muted);margin-top:4px;padding-left:17px">
+                  <i class="fas fa-layer-group" style="color:var(--blue);margin-right:4px"></i>Includes: <%= remarks %>
+                </div>
+                <% } %>
+              </div>
+              <% }); %>
+            </div>
+
+            <div style="font-size:12px;color:var(--text-muted)">
+              <i class="fas fa-calendar-alt" style="margin-right:4px"></i>
+              Ordered on <%= new Date(order.created_at).toLocaleDateString('en-IN', {day:'numeric',month:'long',year:'numeric'}) %>
+            </div>
+          </div>
+
+          <div style="text-align:right;flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:10px">
+            <% if (order.total) { %>
+            <div>
+              <div style="font-size:1.1rem;font-weight:800;color:var(--blue)">₹<%= Number(order.total).toLocaleString('en-IN',{minimumFractionDigits:2}) %></div>
+              <div style="font-size:11px;color:var(--text-muted)">+ 18% GST</div>
+            </div>
+            <% } %>
+            <% var inv = invoiceMap && invoiceMap[order.id]; %>
+            <% if (inv && inv.payment_status === 'paid') { %>
+            <a href="/invoice/<%= order.id %>" target="_blank"
+               style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:8px;background:#f0fdf4;border:1px solid #bbf7d0;color:#059669;font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap">
+              <i class="fas fa-file-invoice"></i> View Invoice
+            </a>
+            <% } else if (inv && inv.payment_status === 'unpaid') { %>
+            <span style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:8px;background:#fff7ed;border:1px solid #fed7aa;color:#d97706;font-size:12px;font-weight:600;white-space:nowrap">
+              <i class="fas fa-clock"></i> Payment Pending
+            </span>
+            <% } %>
+          </div>
+        </div>
+      </div>
+      <% }); %>
+    </div>
+    <% } %>
+
+  </div>
+</section>
+
+<style>
+@media(max-width:600px){
+  section .container > div[style*="grid-template-columns:repeat(3"] { grid-template-columns:1fr !important; }
+}
+.rat-static { font-size:14px; }
+.rat-on  { color:#f59e0b; }
+.rat-off { color:#d1d5db; }
+.rat-star { font-size:16px; color:#d1d5db; cursor:pointer; transition:color .12s; }
+</style>
+ 
+<script>
+function wireRatingBox(selector, apiPath) {
+  document.querySelectorAll(selector).forEach(function(box) {
+    var entityId = box.dataset.svc || box.dataset.pkg;
+    var stars = box.querySelectorAll('.rat-star');
+    stars.forEach(function(star, idx) {
+      star.addEventListener('mouseenter', function() {
+        stars.forEach(function(s, i) { s.style.color = i <= idx ? '#f59e0b' : '#d1d5db'; });
+      });
+      star.addEventListener('mouseleave', function() {
+        stars.forEach(function(s) { s.style.color = '#d1d5db'; });
+      });
+      star.addEventListener('click', async function() {
+        var rating = idx + 1;
+        try {
+          var res  = await fetch(apiPath + entityId, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ rating: rating })
+          });
+          var data = await res.json();
+          if (data.success) {
+            box.outerHTML = '<div style="display:flex;gap:2px;flex-shrink:0">' +
+              [1,2,3,4,5].map(function(i){
+                return '<i class="fas fa-star rat-static ' + (i<=rating?'rat-on':'rat-off') + '"></i>';
+              }).join('') + '</div>';
+          }
+        } catch(e) {}
+      });
+    });
+  });
+}
+
+wireRatingBox('.svc-rating', '/rate-service/');
+wireRatingBox('.pkg-rating', '/rate-package/');
+</script>
+
+<%- include('partials/footer') %>

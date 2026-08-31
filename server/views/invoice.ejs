@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Invoice <%= invoiceNo %></title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Segoe UI',Arial,sans-serif;background:#f4f6fa;color:#1e293b;min-height:100vh;padding:32px 16px}
+    .invoice-wrap{max-width:780px;margin:0 auto;background:#fff;border-radius:12px;box-shadow:0 4px 24px rgba(0,0,0,.10);overflow:hidden}
+
+    /* Header */
+    .inv-header{background:linear-gradient(135deg,#1a3c8f 0%,#1e50bd 100%);padding:32px 40px;display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}
+    .inv-header .brand h1{color:#fff;font-size:1.8rem;font-weight:800;letter-spacing:-0.5px}
+    .inv-header .brand p{color:rgba(255,255,255,.7);font-size:12px;margin-top:3px}
+    .inv-header .brand .company-info{color:rgba(255,255,255,.65);font-size:11px;margin-top:10px;line-height:1.7}
+    .inv-header .meta{text-align:right}
+    .inv-header .meta h2{color:#fff;font-size:1.1rem;font-weight:700;letter-spacing:2px;margin-bottom:10px}
+    .inv-header .meta table{margin-left:auto;border-collapse:collapse}
+    .inv-header .meta table td{color:rgba(255,255,255,.8);font-size:12px;padding:2px 6px}
+    .inv-header .meta table td:first-child{color:rgba(255,255,255,.5);text-align:right;padding-right:12px}
+
+    /* Body sections */
+    .inv-body{padding:32px 40px}
+
+    /* Bill-to + Status row */
+    .inv-billing{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:28px}
+    .inv-billing-box{flex:1;min-width:200px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:16px 18px}
+    .inv-billing-box h4{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#94a3b8;margin-bottom:10px}
+    .inv-billing-box p{font-size:13px;color:#334155;line-height:1.7;word-break:break-all}
+    .inv-billing-box strong{color:#1e293b}
+
+    /* Items table */
+    table.items{width:100%;border-collapse:collapse;margin-bottom:24px}
+    table.items thead tr{background:#1a3c8f}
+    table.items thead th{color:#fff;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;padding:10px 14px;text-align:left}
+    table.items thead th:last-child{text-align:right}
+    table.items tbody tr:nth-child(even){background:#f8fafc}
+    table.items tbody td{padding:11px 14px;font-size:13px;color:#334155;border-bottom:1px solid #f1f5f9}
+    table.items tbody td:last-child{text-align:right;font-weight:600}
+    table.items tbody td.center{text-align:center}
+
+    /* Totals */
+    .inv-totals{display:flex;justify-content:flex-end;margin-bottom:24px}
+    .totals-box{width:280px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;overflow:hidden}
+    .totals-row{display:flex;justify-content:space-between;padding:9px 16px;font-size:13px;color:#475569;border-bottom:1px solid #e2e8f0}
+    .totals-row.grand{background:#1a3c8f;color:#fff;font-size:14px;font-weight:700;border:none}
+
+    /* Payment ref */
+    .inv-txn{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:9px;padding:12px 18px;margin-bottom:24px;font-size:13px;color:#166534}
+
+    /* Footer */
+    .inv-footer{border-top:1px solid #e2e8f0;padding-top:18px;text-align:center;font-size:11px;color:#94a3b8;line-height:1.7}
+
+    /* Print button */
+    .print-bar{background:#fff;border-top:1px solid #e2e8f0;padding:14px 40px;display:flex;justify-content:flex-end;gap:10px}
+    .btn-print{background:#1a3c8f;color:#fff;border:none;border-radius:8px;padding:10px 22px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+    .btn-print:hover{background:#1e50bd}
+    .btn-back{background:#f1f5f9;color:#475569;border:none;border-radius:8px;padding:10px 18px;font-size:13px;cursor:pointer}
+    .btn-back:hover{background:#e2e8f0}
+
+    /* Status badge */
+    .status-badge{display:inline-block;padding:3px 12px;border-radius:99px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+    .status-completed{background:#f0fdf4;color:#059669}
+    .status-pending{background:#fff7ed;color:#d97706}
+    .status-processing{background:#eff6ff;color:#1a3c8f}
+    .status-cancelled{background:#fef2f2;color:#dc2626}
+
+    @media(max-width:600px){
+      .inv-header,.inv-body,.print-bar{padding:20px 16px}
+      .inv-header .meta{text-align:left}
+      .inv-header .meta table{margin-left:0}
+      .totals-box{width:100%}
+    }
+    @media print{
+      body{background:#fff;padding:0}
+      .invoice-wrap{box-shadow:none;border-radius:0;max-width:100%}
+      .print-bar{display:none}
+      @page{margin:10mm 12mm}
+    }
+  </style>
+</head>
+<body>
+<%
+  var subtotal = 0;
+  if (items && items.length) {
+    items.forEach(function(it){ subtotal += parseFloat(it.price) * parseInt(it.quantity || 1); });
+  }
+  var gstAmt   = +(subtotal * 0.18).toFixed(2);
+  var grandTotal = +(subtotal + gstAmt).toFixed(2);
+  var invDate  = new Date(order.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+  function fmtAmt(n){ return '₹' + Number(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+%>
+
+<div class="invoice-wrap">
+
+  <!-- ── HEADER ── -->
+  <div class="inv-header">
+    <div class="brand">
+      <h1><%= settings.site_name || 'MFiling' %></h1>
+      <p><%= settings.site_tagline || 'Business Registration & Compliance' %></p>
+      <div class="company-info">
+        <% if (settings.address) { %><%= settings.address %><br><% } %>
+        <% if (settings.phone)   { %>Ph: <%= settings.phone %><br><% } %>
+        <% if (settings.email)   { %>Email: <%= settings.email %><% } %>
+      </div>
+    </div>
+    <div class="meta">
+      <h2>INVOICE</h2>
+      <table>
+        <tr><td>Invoice No</td><td><strong style="color:#fff"><%= invoiceNo %></strong></td></tr>
+        <tr><td>Date</td><td><%= invDate %></td></tr>
+        <tr><td>Order ID</td><td><%= order.id %></td></tr>
+        <!-- <tr><td>Status</td><td><span class="status-badge status-<%= order.status %>"><%= order.status %></span></td></tr> -->
+      </table>
+    </div>
+  </div>
+
+  <!-- ── BODY ── -->
+  <div class="inv-body">
+
+    <!-- Billing details -->
+    <div class="inv-billing">
+      <div class="inv-billing-box">
+        <h4>Billed To</h4>
+        <p>
+          <strong><%= order.name %></strong><br>
+          <%= order.email %><br>
+          <% if (order.phone) { %><%= order.phone %><br><% } %>
+          <% if (order.address) { %><%= order.address %><% if (order.landmark) { %>, <%= order.landmark %><% } %><br><% } %>
+          <% if (order.city || order.pincode) { %><%= [order.city, order.pincode].filter(Boolean).join(' – ') %><br><% } %>
+          <% if (order.gst_number) { %>GSTIN: <strong><%= order.gst_number %></strong><% } %>
+        </p>
+      </div>
+      <div class="inv-billing-box">
+        <h4>Payment Info</h4>
+        <p>
+          <% if (order.transaction_id) { %>
+          Txn Ref: <strong><%= order.transaction_id %></strong><br>
+          <% } else { %>
+          <span style="color:#94a3b8">No transaction reference</span><br>
+          <% } %>
+          Type: <%= order.order_type === 'checkout' ? 'Online Checkout' : 'Service Enquiry' %><br>
+          Date: <%= invDate %>
+        </p>
+      </div>
+    </div>
+
+    <!-- Items table -->
+    <table class="items">
+      <thead>
+        <tr>
+          <th style="width:40px">#</th>
+          <th>Service / Description</th>
+          <th class="center" style="width:60px">Qty</th>
+          <th style="width:120px;text-align:right">Unit Price</th>
+          <th style="width:120px;text-align:right">Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (items && items.length) { %>
+          <% items.forEach(function(item, idx){ %>
+          <tr>
+            <td><%= idx + 1 %></td>
+            <td>
+              <%= item.service_name %>
+              <% if (item.state_name) { %><br><span style="font-size:11px;color:#94a3b8">State: <%= item.state_name %></span><% } %>
+            </td>
+            <td class="center"><%= item.quantity || 1 %></td>
+            <td><%= fmtAmt(item.price) %></td>
+            <td><%= fmtAmt(parseFloat(item.price) * parseInt(item.quantity || 1)) %></td>
+          </tr>
+          <% }); %>
+        <% } else { %>
+          <tr>
+            <td>1</td>
+            <td><%= order.service_name || 'Service Consultation / Enquiry' %></td>
+            <td class="center">1</td>
+            <td style="text-align:right;color:#94a3b8">—</td>
+            <td style="color:#94a3b8">—</td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+
+    <!-- Totals -->
+    <% if (subtotal > 0) { %>
+    <div class="inv-totals">
+      <div class="totals-box">
+        <div class="totals-row"><span>Subtotal</span><span><%= fmtAmt(subtotal) %></span></div>
+        <div class="totals-row"><span>GST (18%)</span><span><%= fmtAmt(gstAmt) %></span></div>
+        <div class="totals-row grand"><span>Grand Total</span><span><%= fmtAmt(grandTotal) %></span></div>
+      </div>
+    </div>
+    <% } %>
+
+    <!-- Footer -->
+    <div class="inv-footer">
+      <p>Thank you for choosing <strong><%= settings.site_name || 'MFiling' %></strong>. This is a system-generated invoice.</p>
+      <p style="margin-top:4px">For any queries, contact us at <%= settings.email || 'info@mfiling.com' %> | <%= settings.phone || '+91 89520 06555' %></p>
+    </div>
+
+  </div><!-- /inv-body -->
+
+  <!-- Print bar -->
+  <div class="print-bar">
+    <button class="btn-back" onclick="window.close()">&#10005; Close</button>
+    <button class="btn-print" onclick="window.print()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      Download / Print
+    </button>
+  </div>
+
+</div>
+</body>
+</html>
